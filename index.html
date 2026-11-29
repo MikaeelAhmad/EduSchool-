@@ -2,56 +2,85 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EduSchool Management</title>
-<meta name="theme-color" content="#15345B">
+<meta name="theme-color" content="#0B1F4B">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#15345B;--teal:#159A8A;--soft:#E8F5F1;--amber:#E8B44C;--bg:#F5F7FA;--card:#fff;--text:#263445;--line:#d9e0e8;--onnavy:#fff;--bad:#b3261e;--badbg:#fdecea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--navy:#8fb4e8;--teal:#3cc4b3;--soft:#12332f;--bg:#0f1722;--card:#18222f;--text:#e6ecf3;--line:#2b3a4c;--onnavy:#0f1722;--bad:#ff8a80;--badbg:#3a1d1b}}
+:root{--navy:#0B1F4B;--navy9:#06122e;--navy8:#132C66;--navy7:#1D3D85;--gold:#C9A227;--gold6:#A17F1A;--gold1:#FBF5DF;
+--teal:#1D3D85;--soft:#EEF2F7;--amber:#C9A227;--bg:#F7F9FC;--card:#fff;--text:#0F172A;--sub:#475569;--line:#E2E8F0;--onnavy:#fff;--bad:#B91C1C;--badbg:#FEF2F2;--okbg:#ECFDF5;--okline:#A7F3D0;--okt:#064E3B;--wbg:#FFFBEB;--wline:#FDE68A;--wt:#78350F;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,Manrope,"Nunito Sans",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
-main{flex:1;width:100%;max-width:520px;margin:auto;padding:16px}
-h1{font-size:22px;line-height:1.25;margin:10px 0 4px;color:var(--navy)}h2{font-size:17px;margin:18px 0 8px;color:var(--navy)}
-.logo{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 14px}.logo b{font-size:19px;color:var(--navy);line-height:1.1}
-.bar{display:flex;align-items:center;gap:10px;background:#15345B;color:#fff;padding:10px 14px}.bar div{flex:1;line-height:1.2}.bar small{display:block;opacity:.8;font-size:12px}
-.bar button{height:40px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;cursor:pointer}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}.f{display:flex;gap:8px}
-input,select{width:100%;height:48px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit}input:focus,select:focus{outline:2px solid var(--teal)}
-button.b{height:48px;border-radius:8px;border:0;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:14px;background:var(--navy);color:var(--onnavy)}button.b:disabled{opacity:.55}
-button.s{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;height:48px;padding:0 14px;font-size:15px;cursor:pointer;white-space:nowrap}
-button.l{background:none;border:0;color:var(--teal);font-size:15px;font-weight:600;padding:10px 0;cursor:pointer}
-.err{color:var(--bad);background:var(--badbg);border-radius:8px;padding:8px 10px;font-size:14px;margin-top:10px}.ok{background:var(--soft);border-left:4px solid var(--teal);border-radius:6px;padding:10px;font-size:14px;margin-top:10px}
-.warn{background:var(--soft);border-left:4px solid var(--amber);border-radius:6px;padding:10px;font-size:14px;margin:10px 0}
-.muted{font-size:14px;opacity:.8}.center{text-align:center}
-.sch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.sch:last-child{border:0}
-.pill{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--soft);color:var(--teal)}.pill.p{background:#fff4d6;color:#8a5a00}.pill.x{background:var(--badbg);color:var(--bad)}
-.sch button{height:40px;padding:0 12px;font-size:14px}
-.menu{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;color:var(--text);font-size:16px;cursor:pointer;min-height:56px;font-family:inherit}.menu b{color:var(--navy)}.menu small{display:block;opacity:.8}.go{color:var(--teal);font-weight:700}
-fieldset{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}legend{font-weight:700;color:var(--navy);padding:0 6px;font-size:14px}
-.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:16px;font-weight:400;margin:0}.chk input{width:22px;height:22px;flex:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chip{background:var(--soft);color:var(--navy);border-radius:99px;padding:2px 10px;font-size:13px}
-textarea{width:100%;min-height:110px;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-family:inherit}textarea:focus{outline:2px solid var(--teal)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Public Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+h1,h2,h3,.hd{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;text-wrap:balance;color:var(--navy);font-weight:700}
+h1{font-size:26px;line-height:1.2;margin:8px 0 6px;padding-bottom:12px;border-bottom:1px solid var(--line)}h2{font-size:19px;margin:18px 0 8px}
+:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+.hdr{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--navy);color:#fff}
+.crest{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--navy);display:flex;align-items:center;justify-content:center;font:700 14px "Source Serif 4",Georgia,serif;flex:none;border:2px solid #FFF6D1}
+.hn{flex:1;min-width:0;line-height:1.2}.hn .hd{color:#fff;font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hn small{display:block;font-size:12px;color:#F3E5AB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden;flex:none}.lang button{min-height:36px;min-width:40px;padding:0 10px;border:0;background:transparent;color:#fff;font-size:13px;font-weight:700;cursor:pointer}.lang button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.hout{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;cursor:pointer}
+.layout{display:flex;flex:1;min-height:0}
+#side{display:none}
+main{flex:1;width:100%;max-width:900px;margin:0 auto;padding:20px 16px}
+body.hasnav main{padding-bottom:96px}
+#bnav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+#bnav:empty{display:none}.bt{flex:1;min-height:56px;border:0;background:transparent;color:var(--sub);font-size:13px;cursor:pointer;font-family:inherit;padding:6px 4px}.bt.on{color:var(--navy);font-weight:700;background:rgba(238,242,247,.7);box-shadow:inset 0 3px 0 var(--gold)}
+.si{display:block;width:100%;text-align:left;min-height:48px;padding:0 14px;margin:2px 0;border:0;border-radius:12px;background:transparent;color:var(--text);font:15px "Public Sans",sans-serif;cursor:pointer}.si:hover{background:var(--soft)}.si.on{background:var(--navy);color:#fff;font-weight:600}
+.sg{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);padding:14px 14px 4px}
+#drawer[hidden]{display:none}#drawer{position:fixed;inset:0;z-index:40}.dv{position:absolute;inset:0;background:rgba(6,18,46,.55)}
+.dp{position:absolute;right:0;top:0;bottom:0;width:min(86vw,340px);background:#fff;padding:14px;overflow-y:auto;box-shadow:-8px 0 24px rgba(6,18,46,.2)}.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.lang2{display:flex;gap:8px;padding:4px 0 8px}.lang2 .s{flex:1}.lang2 .s[aria-pressed=true]{background:var(--navy);color:#fff}
+@media(min-width:768px){#side{display:block;width:248px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 12px}#bnav{display:none}body.hasnav main{padding-bottom:24px}}
+.logo{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 14px}.logo b{font-family:"Source Serif 4",Georgia,serif;font-size:20px;color:var(--navy);line-height:1.1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.center{text-align:center}.muted{font-size:14px;color:var(--sub)}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:15px;color:var(--text)}.f{display:flex;gap:8px}
+input,select,textarea{width:100%;min-height:48px;font-size:16px;padding:0 12px;border:1px solid #CBD5E1;border-radius:12px;background:#fff;color:var(--text);font-family:inherit}textarea{min-height:110px;padding:10px}
+button{font-family:inherit}
+button.b{min-height:48px;border-radius:12px;border:0;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:14px;background:var(--navy);color:#fff;padding:0 20px}button.b:hover{background:var(--navy8)}button.b:disabled{opacity:.5;cursor:not-allowed}
+button.s{min-height:48px;border-radius:12px;background:#fff;border:1px solid #CBD5E1;color:var(--navy);font-weight:600;font-size:15px;padding:0 16px;cursor:pointer}button.s:hover{background:#F8FAFC}
+button.l{background:none;border:0;color:var(--navy7);font-size:15px;font-weight:600;min-height:44px;padding:0;cursor:pointer}
+button.d{background:#B91C1C;color:#fff}button.d:hover{background:#991B1B}
+.err{color:#450A0A;background:var(--badbg);border:1px solid #FECACA;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.ok{background:var(--okbg);border:1px solid var(--okline);color:var(--okt);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.warn{background:var(--wbg);border:1px solid var(--wline);color:var(--wt);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--soft);color:var(--navy);border:1px solid #CBD5E1;white-space:nowrap}.pill.p{background:var(--wbg);color:var(--wt);border-color:var(--wline)}.pill.x{background:var(--badbg);color:#7F1D1D;border-color:#FECACA}
+.sch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.sch:last-child{border:0}.sch button{min-height:44px;padding:0 12px;font-size:14px}
+.menu{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px;color:var(--text);font-size:16px;cursor:pointer;min-height:60px}.menu:hover{border-color:var(--navy7)}.menu b{color:var(--navy)}.menu small{display:block;color:var(--sub)}.go{color:var(--navy7);font-weight:700}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8px 12px}legend{font-weight:700;color:var(--navy);padding:0 6px;font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:400;margin:0}.chk input{width:22px;height:22px;min-height:0;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chip{background:var(--soft);color:var(--navy);border-radius:8px;padding:2px 10px;font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-table{border-collapse:collapse;width:100%}th,td{padding:6px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top}th{background:var(--soft);color:var(--navy)}
-.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}td input,td select{height:40px;font-size:15px;padding:0 8px}
-.bad{color:var(--bad);font-size:13px}.wn{color:#8a5a00;font-size:13px}.okc{color:var(--teal);font-size:13px}.x{width:40px;height:40px;border:1px solid var(--line);background:var(--card);color:var(--bad);border-radius:8px;font-size:18px;cursor:pointer;padding:0}
-.tabs{display:flex;gap:6px;margin:8px 0}.tab{flex:1;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:15px;font-weight:600;cursor:pointer}.tab[aria-pressed=true]{background:var(--navy);color:var(--onnavy);border-color:var(--navy)}
-.sum{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}
-.rmx{border:0;background:none;color:var(--bad);font-size:18px;padding:0 0 0 6px;cursor:pointer;line-height:1}
-input.sc{width:66px;height:46px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);padding:0 4px}input.sc:focus{outline:2px solid var(--teal)}input.sc.bad{border-color:var(--bad);background:var(--badbg)}input.sc:disabled{opacity:.7}
-.sheet td:first-child,.sheet th:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:130px;border-right:1px solid var(--line)}.sheet th:first-child{background:var(--soft)}.sheet td,.sheet th{text-align:center}.sheet td:first-child,.sheet th:first-child{text-align:left}
+.tabs{display:flex;gap:6px;margin:8px 0}.tab{flex:1;min-height:44px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:var(--navy);font-size:15px;font-weight:600;cursor:pointer}.tab[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff;font-weight:600}
+td input,td select{min-height:44px;font-size:15px;padding:0 8px}
+.bad{color:var(--bad);font-size:13px}.wn{color:var(--wt);font-size:13px}.okc{color:var(--okt);font-size:13px}
+.x{width:44px;height:44px;border:1px solid #CBD5E1;background:#fff;color:var(--bad);border-radius:12px;font-size:18px;cursor:pointer;padding:0}.rmx{border:0;background:none;color:var(--bad);font-size:18px;padding:0 0 0 6px;cursor:pointer;line-height:1;min-height:0}
+.sum{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}.sum b{color:var(--navy)}
 .stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin:8px 0}
-.rcpage{background:#fff;color:#263445;border:1px solid #d9e0e8;border-radius:6px;padding:14px;margin:12px 0;font-size:12px;line-height:1.4}
-.rch{display:flex;align-items:center;gap:10px;border-bottom:2px solid #15345B;padding-bottom:8px}.rch .lg{width:48px;height:48px;border-radius:50%;background:#15345B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-.rch .nm{flex:1;text-align:center}.rch .nm b{font-size:16px;color:#15345B;display:block}.rch .md{width:48px;height:48px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:13px}
-.rcb{margin:8px 0;padding:6px 10px;border-radius:6px;font-weight:700;text-align:center;font-size:13px}.rct{border-collapse:collapse;width:100%;margin:6px 0}.rct th,.rct td{border:1px solid #d9e0e8;padding:4px 5px;text-align:center;font-size:12px;color:#263445}.rct th{background:#E8F5F1;color:#15345B}.rct td:first-child{text-align:left}
-.rcbar{background:#15345B;color:#fff;font-weight:700;padding:3px 8px;margin-top:8px;font-size:12px}.rcg{display:grid;grid-template-columns:1fr 1fr;gap:0}.rcg div{border:1px solid #d9e0e8;padding:3px 6px}.rcg .k{background:#E8F5F1;font-weight:700;color:#15345B}
-.rcbox{border:1px solid #d9e0e8;min-height:34px;padding:4px 6px}.rcsig{display:flex;gap:16px;margin-top:26px;font-size:11px;text-align:center}.rcsig div{flex:1;border-top:1px solid #263445;padding-top:3px}
-@page{size:A4;margin:12mm}
-@media print{html,body{background:#fff!important}.bar,footer,.noprint{display:none!important}main{max-width:none!important;padding:0!important}.rcpage{border:0;border-radius:0;margin:0;padding:0;break-after:page;page-break-after:always;font-size:11px}.rcpage:last-child{break-after:auto;page-break-after:auto}.rcb,.rcbar,.rct th,.rch .lg,.rcg .k{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-footer{padding:12px;text-align:center;font-size:12px;opacity:.75;border-top:1px solid var(--line);background:var(--card)}
+input.sc{width:68px;min-height:48px;text-align:center;padding:0 4px}input.sc.bad{border-color:var(--bad);background:var(--badbg)}input.sc:disabled{opacity:.7;background:#F8FAFC}
+.sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:1;min-width:130px;border-right:1px solid var(--line);background:#fff}.sheet th:first-child{background:var(--navy)}.sheet td,.sheet th{text-align:center}.sheet td:first-child,.sheet th:first-child{text-align:left}
+/* report cards */
+.rcpage{background:#fff;color:#0F172A;margin:14px 0;font-size:12px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rci{position:relative;padding:12px}.cb{position:absolute;width:14px;height:14px;border:0 solid;pointer-events:none}.cb.tl{top:3px;left:3px;border-top-width:3px;border-left-width:3px}.cb.tr{top:3px;right:3px;border-top-width:3px;border-right-width:3px}.cb.bl{bottom:3px;left:3px;border-bottom-width:3px;border-left-width:3px}.cb.br{bottom:3px;right:3px;border-bottom-width:3px;border-right-width:3px}
+.rch{display:flex;align-items:center;gap:10px;padding:8px 10px}.rcn{flex:1;text-align:center;line-height:1.3}.rcn b{display:block;font:700 17px "Source Serif 4",Georgia,serif;letter-spacing:.02em}
+.rcc{width:52px;height:52px;border-radius:50%;border:3px solid;display:flex;align-items:center;justify-content:center;font:700 14px "Source Serif 4",Georgia,serif;flex:none}
+.rcm{width:60px;height:60px;border-radius:50%;border:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1.1;text-align:center}.rcm b{font-size:15px}.rcm span{font-size:8px;font-weight:700;letter-spacing:.06em}
+.rcrib{margin:8px 0;padding:5px 8px;text-align:center;font-weight:700;letter-spacing:.04em;font-size:12px}
+.rcrow{display:flex;gap:12px;align-items:flex-start}.rcbio{flex:1}.rcbio div{display:flex;gap:6px;border-bottom:1px solid #94A3B8;padding:3px 0}.rcbio span{color:#475569;min-width:104px}.rcbio b{flex:1}
+.rcph{width:76px;height:96px;border:2px solid #94A3B8;display:flex;align-items:center;justify-content:center;text-align:center;color:#64748B;font-size:9px;font-weight:700;flex:none}
+.rct{border-collapse:collapse;width:100%;margin:8px 0 4px}.rct th,.rct td{border:1px solid #CBD5E1;padding:4px 5px;text-align:center;font-size:11.5px;color:#0F172A;background:transparent}.rct th{font-weight:700}.rct td:nth-child(2){text-align:left}
+.rcsum{padding:5px 8px;font-weight:700;margin-bottom:8px}
+.rclow{display:flex;gap:10px;align-items:stretch}.rcl{flex:1}.rcbox{border:1px solid #CBD5E1;min-height:34px;padding:4px 6px;margin-bottom:6px}.rcg{display:grid;grid-template-columns:auto 1fr;border:1px solid #CBD5E1;margin-bottom:6px}.rcg div{padding:3px 6px;border-bottom:1px solid #E2E8F0}.rcg .k{font-weight:700;background:#F1F5F9}
+.rckey{width:118px;border:1px solid #94A3B8;padding:6px;font-size:10.5px;flex:none}.rckey h4{margin:0 0 4px;font-size:10px;letter-spacing:.08em;text-align:center;border-bottom:1px solid #94A3B8;padding-bottom:3px}.rckey div{padding:1px 0}
+.rcsig{display:flex;gap:30px;margin-top:22px;font-size:11px;text-align:center}.rcsig div{flex:1;border-top:1px solid #0F172A;padding-top:3px}
+@page{size:A4;margin:10mm}
+@media print{html,body{background:#fff!important}.hdr,#side,#bnav,#drawer,footer,.noprint{display:none!important}main{max-width:none!important;padding:0!important}.layout{display:block}.rcpage{margin:0;break-after:page;page-break-after:always;font-size:11px}.rcpage:last-child{break-after:auto;page-break-after:auto}}
+footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);border-top:1px solid var(--line);background:#fff}
+@media(max-width:767px){body.hasnav footer{padding-bottom:84px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#15345B"/><path d="M13 23Q23 18 32 24V47Q23 41 13 45Z" fill="#fff"/><path d="M51 23Q41 18 32 24V47Q41 41 51 45Z" fill="#159A8A"/><circle cx="32" cy="13" r="3.5" fill="#E8B44C"/></symbol></defs></svg>
-<div id="bar"></div><main id="app"><p class="center muted">Loading…</p></main>
+<header id="bar"></header><div class="layout"><aside id="side"></aside><main id="app"><p class="center muted">Loading…</p></main></div><nav id="bnav" aria-label="Main"></nav><div id="drawer" hidden></div>
 <footer>EduSchool Management · Simplifying School Management.<br>Developed by EduResearch Hub</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -74,7 +103,7 @@ if(/fetch|network/i.test(m))return'No internet connection. Please try again.';
 return m||'Something went wrong. Please try again.'};
 let db=null;
 try{db=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
-function view(html,bar){$('bar').innerHTML=bar||'';$('app').innerHTML=html;window.scrollTo(0,0)}
+function view(html,bar){const m=/<!--BAR:(.*?)-->/.exec(bar||'');if(m){try{const a=JSON.parse(decodeURIComponent(m[1]));SHELL.title=a[0];SHELL.sub=a[1];SHELL.signed=true}catch(e){}}renderShell();$('drawer').hidden=true;$('app').innerHTML=html;window.scrollTo(0,0)}
 const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=on?'Please wait…':t};
 const msg=(id,text,cls='err')=>{const el=$(id);el.className=cls;el.textContent=text;el.hidden=!text};
 const head=`<div class="logo">${mark(48)}<b>EduSchool<br>Management</b></div>`;
@@ -114,8 +143,36 @@ function recovery(){view(`${head}<h1>Choose a new password</h1><div class="card"
 $('go').onclick=async()=>{const p=$('pw').value;if(p.length<6)return msg('m','Password must be at least 6 characters.');busy($('go'),true,'Save password');
 const{error}=await db.auth.updateUser({password:p});busy($('go'),false,'Save password');if(error)return msg('m',friendly(error));home()}}
 
-const barHtml=(title,sub)=>`<div class="bar">${mark(34)}<div><b>${esc(title)}</b><small>${esc(sub)}</small></div><button id="out">Log out</button></div>`;
-const wireOut=()=>{$('out').onclick=async()=>{await db.auth.signOut();login()}};
+const barHtml=(title,sub)=>'<!--BAR:'+encodeURIComponent(JSON.stringify([title,sub]))+'-->';
+const wireOut=()=>{};
+// ===== Shell: header, sidebar, bottom navigation, language =====
+let LANG='en';try{LANG=localStorage.getItem('edu.lang')==='ha'?'ha':'en'}catch(e){}
+const TX={en:{home:'Home',scores:'Enter Scores',cards:'Report Cards',more:'More',out:'Log out',review:'Review results',setup:'Set up school',students:'Students',add:'Add students',staff:'Staff and leadership',assign:'Assign teachers',parents:'Parent requests',link:'Link another child',lang:'Language',menu:'Menu',manage:'Manage',tagline:'Simplifying School Management.'},
+ha:{home:'Gida',scores:'Shigar da Maki',cards:'Takardun Sakamako',more:'Ƙari',out:'Fita',review:'Duba Sakamako',setup:'Saita Makaranta',students:'Ɗalibai',add:'Ƙara Ɗalibai',staff:'Ma’aikata da Shugabanci',assign:'Ba Malamai Aji',parents:'Buƙatun Iyaye',link:'Haɗa Wani Yaro',lang:'Harshe',menu:'Menu',manage:'Gudanarwa',tagline:'Sauƙaƙa Gudanar da Makaranta.'}};
+const tx=k=>(TX[LANG]&&TX[LANG][k])||TX.en[k]||k;
+const SHELL={title:'EduSchool Management',sub:'',signed:false,term:''};let NAV=null,NAVACT='home';
+const initials=n=>String(n||'E').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+function headerHtml(){return`<div class="hdr"><div class="crest" aria-hidden="true">${esc(initials(SHELL.title))}</div><div class="hn"><b class="hd">${esc(SHELL.title)}</b><small>${esc([SHELL.sub,SHELL.term].filter(Boolean).join(' · ')||tx('tagline'))}</small></div>
+<div class="lang" role="group" aria-label="${esc(tx('lang'))}"><button data-lang="en" aria-pressed="${LANG==='en'}">EN</button><button data-lang="ha" aria-pressed="${LANG==='ha'}">HA</button></div>${SHELL.signed&&!NAV?`<button class="hout" data-out="1">${esc(tx('out'))}</button>`:''}</div>`}
+function sideHtml(){if(!NAV)return'';const it=(a,i,k)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="${k}:${i}">${esc(tx(a.t))}</button>`;
+return`<div class="sg">${esc(tx('menu'))}</div>${NAV.items.map((a,i)=>it(a,i,'i')).join('')}${NAV.more.length?`<div class="sg">${esc(tx('manage'))}</div>${NAV.more.map((a,i)=>it(a,i,'m')).join('')}`:''}<div class="sg"></div><button class="si" data-out="1">${esc(tx('out'))}</button>`}
+function bnavHtml(){if(!NAV)return'';return NAV.items.slice(0,3).map((a,i)=>`<button class="bt ${NAVACT===a.k?'on':''}" data-nav="i:${i}">${esc(tx(a.t))}</button>`).join('')+`<button class="bt ${NAV.more.some(a=>a.k===NAVACT)?'on':''}" data-nav="more">${esc(tx('more'))}</button>`}
+function renderShell(){$('bar').innerHTML=headerHtml();$('side').innerHTML=sideHtml();$('bnav').innerHTML=bnavHtml();document.body.classList.toggle('hasnav',!!NAV)}
+function openDrawer(){$('drawer').innerHTML=`<div class="dv" data-nav="close"></div><div class="dp" role="dialog" aria-label="${esc(tx('more'))}"><div class="dh"><b class="hd">${esc(tx('more'))}</b><button class="s" data-nav="close" aria-label="Close">×</button></div>${NAV.more.map((a,i)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="m:${i}">${esc(tx(a.t))}</button>`).join('')}<div class="sg">${esc(tx('lang'))}</div><div class="lang2"><button class="s" data-lang="en" aria-pressed="${LANG==='en'}">English</button><button class="s" data-lang="ha" aria-pressed="${LANG==='ha'}">Hausa</button></div><button class="si" data-out="1">${esc(tx('out'))}</button></div>`;$('drawer').hidden=false}
+function navFor(role,c){const A=Object.assign({role:'School Admin'},c),I=(k,t,go)=>({k,t,go});
+if(role==='school_admin')return{items:[I('home','home',()=>adminHome(c)),I('review','review',()=>examHome(A)),I('cards','cards',()=>reportCards(A))],more:[I('setup','setup',()=>setup(c)),I('add','add',()=>enrol(c)),I('students','students',()=>studentList(c)),I('staff','staff',()=>staff(c)),I('assign','assign',()=>assign(c)),I('parents','parents',()=>parentRequests(c))]};
+if(role==='review')return{items:[I('home','home',()=>examHome(c)),I('cards','cards',()=>reportCards(c))],more:[]};
+if(role==='teacher')return{items:[I('home','scores',()=>teacherHome(c))],more:[]};
+if(role==='parent')return{items:[I('home','home',()=>parentHome(c))],more:[I('link','link',()=>parentLink(c.uname,null,()=>parentHome(c)))]};
+return{items:[],more:[]}}
+function openRole(role,c){NAVACT='home';NAV=navFor(role,c);SHELL.term='';
+if(c.sid)getTerm(c.sid).then(g=>{if(g&&g.term){SHELL.term=g.term.academic_sessions.name+' · '+g.term.name;renderShell()}}).catch(()=>{});
+return({school_admin:adminHome,teacher:teacherHome,parent:parentHome,review:examHome})[role](c)}
+if(document.addEventListener)document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-nav],[data-lang],[data-out]');if(!t)return;
+if(t.dataset.lang){LANG=t.dataset.lang;try{localStorage.setItem('edu.lang',LANG)}catch(x){}renderShell();if(!$('drawer').hidden)openDrawer();return}
+if(t.dataset.out){await db.auth.signOut();NAV=null;SHELL.signed=false;SHELL.term='';SHELL.sub='';SHELL.title='EduSchool Management';$('drawer').hidden=true;login();return}
+const d=t.dataset.nav;if(d==='more')return openDrawer();if(d==='close'){$('drawer').hidden=true;return}
+const p=d.split(':'),a=(p[0]==='i'?NAV.items:NAV.more)[+p[1]];if(!a)return;NAVACT=a.k;$('drawer').hidden=true;a.go()});
 
 async function home(){
 const{data:u}=await db.auth.getUser();const user=u&&u.user;if(!user)return login();
@@ -123,13 +180,13 @@ const{data:prof}=await db.from('profiles').select('full_name,is_super_admin').eq
 const{data:mem,error:me}=await db.from('school_members').select('role,school_id,schools(name,status,ownership,levels)').eq('user_id',user.id).eq('active',true);
 if(me)return view(`<div class="err">Could not load your account: ${esc(me.message)}</div>`);
 const name=(prof&&prof.full_name)||user.email;
-if(prof&&prof.is_super_admin)return superAdmin(name);
+if(prof&&prof.is_super_admin){NAVACT='home';NAV={items:[{k:'home',t:'home',go:()=>superAdmin(name)}],more:[]};return superAdmin(name)}
 if(!mem||!mem.length)return noSchool(name);
 const m=mem[0],s=m.schools||{};
-if(m.role==='parent'&&s.status==='active')return parentHome({uid:user.id,uname:name});
-if(m.role==='exam_officer'&&s.status==='active')return examHome({sid:m.school_id,name:s.name,uname:name,uid:user.id});
-if(m.role==='teacher'&&s.status==='active')return teacherHome({sid:m.school_id,name:s.name,uname:name,uid:user.id});
-if(m.role==='school_admin'&&s.status==='active')return adminHome({sid:m.school_id,name:s.name,uname:name,levels:s.levels||['nursery','primary'],ownership:s.ownership||'private'});
+if(m.role==='parent'&&s.status==='active')return openRole('parent',{uid:user.id,uname:name});
+if(['exam_officer','principal','vice_principal','headmaster','headmistress'].includes(m.role)&&s.status==='active')return openRole('review',{sid:m.school_id,name:s.name,uname:name,uid:user.id,role:ROLE[m.role]});
+if(m.role==='teacher'&&s.status==='active')return openRole('teacher',{sid:m.school_id,name:s.name,uname:name,uid:user.id});
+if(m.role==='school_admin'&&s.status==='active')return openRole('school_admin',{sid:m.school_id,name:s.name,uname:name,levels:s.levels||['nursery','primary'],ownership:s.ownership||'private'});
 view(`<h1>${esc(ROLE[m.role]||m.role)} portal</h1><p class="muted" style="margin:0 0 10px">${esc(name)} · ${esc(s.name||'')}</p>
 ${s.status==='active'?`<div class="ok">Your school is active. Features for your role are being connected step by step.</div>`:`<div class="warn"><b>Waiting for approval.</b> Your school is ${esc(s.status||'pending')}. The platform owner must activate it before you can use it.</div>`}
 <div class="card"><p class="muted" style="margin:0">Signed in securely. Next phases connect students, scores, results and report cards to this account.</p></div>`,
@@ -543,7 +600,7 @@ view(`<h1>Review results</h1><p class="muted" style="margin:0 0 8px">${esc(g.ter
 ${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status];return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b>${esc(r.label)}</b><small>${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?'Not started':p[0]}</span></button>`}).join(''):'<p class="muted">Nothing here.</p>'}
 <button class="menu" id="grc"><span><b>Report cards</b><small>Print or save report cards for a class</small></span><span class="go">Open</span></button>
 <div class="card"><p class="muted" style="margin:0">Only teacher assignments appear here. Assign teachers first (School Admin → Assign teachers).</p></div>`,bar);wireOut();
-$('grc').onclick=()=>reportCards(Object.assign({},c,{role:'Examination Officer'}));
+$('grc').onclick=()=>reportCards(c);
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>examHome(c,b.dataset.f));
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>examSheet(c,g.term,rows[+b.dataset.i],filter))}
 
@@ -636,26 +693,40 @@ document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>parentReport(c,
 
 
 // ===== Report cards (printable A4; "Save as PDF" from the print screen) =====
+const RCT={
+1:{o:'#C9A227',i:'#0B1F4B',rule:'#C9A227',hb:'#0B1F4B',ht:'#FFFFFF',hs:'#F3E5AB',th:'#0B1F4B',tt:'#FFFFFF',sb:'#C9A227',sr:'#FFF6D1',st:'#0B1F4B',sl:['1ST','GOLD'],rb:'#FDF5D7',rbo:'#C9A227',rt:'#0B1F4B',alt:'#FFFDF4',ac:'#8A690E'},
+2:{o:'#64748B',i:'#CBD5E1',rule:'#CBD5E1',hb:'#1E293B',ht:'#FFFFFF',hs:'#CBD5E1',th:'#1E293B',tt:'#FFFFFF',sb:'#E2E8F0',sr:'#94A3B8',st:'#0F172A',sl:['2ND','SILVER'],rb:'#F1F5F9',rbo:'#94A3B8',rt:'#0F172A',alt:'#F8FAFC',ac:'#334155'},
+3:{o:'#B45309',i:'#D97706',rule:'#D97706',hb:'#3B1D0E',ht:'#FFFFFF',hs:'#FCD9A8',th:'#5C280D',tt:'#FFFFFF',sb:'#D97706',sr:'#FDE6C4',st:'#FFFFFF',sl:['3RD','BRONZE'],rb:'#FEF3E2',rbo:'#D97706',rt:'#78350F',alt:'#FFFBF5',ac:'#9A3412'},
+0:{o:'#14532D',i:'#0B1F4B',rule:'#14532D',hb:'#FFFFFF',ht:'#0B1F4B',hs:'#334155',th:'#ECFDF5',tt:'#064E3B',rb:'#ECFDF5',rbo:'#A7F3D0',rt:'#064E3B',alt:'#F8FAFC',ac:'#14532D'}};
+const GCOL={A:'#15803D',B:'#0B1F4B',C:'#1E40AF',D:'#B45309',E:'#B45309',F:'#B91C1C'};
 function reportCardHtml(o){
-const sc=o.school||{},st=o.stu,sm=st.summary,tp=sm&&PTOP[sm.position],ini=(sc.name||'S').split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),comps=o.components||[];
+const sc=o.school||{},st=o.stu,sm=st.summary,pos=sm&&[1,2,3].includes(sm.position)?sm.position:0,th=RCT[pos],comps=o.components||[],ini=initials(sc.name);
 const next=o.term&&o.term.next_resumption?new Date(o.term.next_resumption).toLocaleDateString():'To be announced';
-return`<div class="rcpage"><div class="rch"><div class="lg">${esc(ini)}</div><div class="nm"><b>${esc((sc.name||'').toUpperCase())}</b>${esc(sc.address||'')}<br>${esc([sc.phone,sc.email].filter(Boolean).join(' · '))}</div>${tp?`<div class="md" style="background:${tp[0]};color:${tp[1]};border-color:${tp[1]}">${ordn(sm.position)}</div>`:'<div style="width:48px"></div>'}</div>
-${tp?`<div class="rcb" style="background:${tp[0]};color:${tp[1]}">TOP PERFORMER: ${ordn(sm.position)} POSITION IN CLASS</div>`:''}
-<div class="rcbar">TERMINAL REPORT CARD</div>
-<div class="rcg"><div class="k">Name</div><div>${esc(st.name)}</div><div class="k">Admission no.</div><div>${esc(st.adm)}</div><div class="k">Class</div><div>${esc(o.cls||'')}</div><div class="k">Gender</div><div>${esc(st.gender||'')}</div><div class="k">Session</div><div>${esc(o.term?o.term.session:'')}</div><div class="k">Term</div><div>${esc(o.term?o.term.term:'')}</div><div class="k">Position in class</div><div>${sm?ordn(sm.position)+' of '+sm.size:'–'}</div><div class="k">Average</div><div>${sm?sm.average+'%':'–'}</div></div>
-<div class="rcbar">ACADEMIC PERFORMANCE</div>
-<table class="rct"><thead><tr><th>Subject</th>${comps.map(k=>`<th>${esc(k.name)}<br>/${k.max}</th>`).join('')}<th>Total</th><th>Grade</th><th>Pos.</th><th>Remark</th><th>Class avg.</th></tr></thead><tbody>${st.rows.map(r=>`<tr><td>${esc(r.subject)}</td>${comps.map(k=>`<td>${esc(r.marks&&r.marks[k.key]!==undefined?r.marks[k.key]:'–')}</td>`).join('')}<td><b>${r.total===null?'–':r.total}</b></td><td><b>${esc(r.grade||'–')}</b></td><td>${r.position?ordn(r.position):'–'}</td><td>${esc(r.remark||'')}</td><td>${r.class_avg??'–'}</td></tr>`).join('')}</tbody></table>
-${sm?`<div><b>Total score:</b> ${sm.total} &nbsp; <b>Average:</b> ${sm.average}%</div>`:''}
-<div class="rcbar">ATTENDANCE AND NEXT TERM</div><div class="rcg"><div class="k">Days school opened</div><div>&nbsp;</div><div class="k">Days present / absent</div><div>&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div><div class="k"></div><div></div></div>
-<div class="rcbar">COMMENTS</div><div class="rcbox"><b>Class teacher:</b></div><div class="rcbox"><b>Head teacher / Principal:</b></div>
-<div class="rcsig"><div>Class teacher signature</div><div>Head signature</div><div>School stamp</div></div><div style="text-align:center;color:#777;font-size:9px;margin-top:10px">Generated with EduSchool Management</div></div>`}
+const crest=`<div class="rcc" style="background:#0B1F4B;color:#FFFFFF;border-color:#C9A227">${esc(ini)}</div>`;
+const right=pos?`<div class="rcm" style="background:${th.sb};border-color:${th.sr};color:${th.st}"><b>${th.sl[0]}</b><span>${th.sl[1]}</span></div>`:crest;
+const bands=[...(o.bands||[])].sort((a,b)=>b.min_score-a.min_score),key=bands.map((b,i)=>`<div><b style="color:${GCOL[b.grade]||'#0F172A'}">${esc(b.grade)}</b> ${b.min_score}–${i===0?100:Number(bands[i-1].min_score)-1} ${esc(b.remark||'')}</div>`).join('')||'<div>Not available</div>';
+const bio=[['Name',st.name],['Admission No.',st.adm],['Class',o.cls||''],['Gender',st.gender||''],['Session',o.term?o.term.session:''],['Term',o.term?o.term.term:''],['Position in class',sm?ordn(sm.position)+' of '+sm.size:'–'],['Average',sm?sm.average+'%':'–']];
+const thStyle=pos?`background:${th.th};color:${th.tt}`:`background:${th.th};color:${th.tt};border-color:#A7F3D0`;
+return`<div class="rcpage" style="border:3px solid ${th.o};padding:4px"><div class="rci" style="border:1px solid ${th.i}">
+<i class="cb tl" style="border-color:${th.o}"></i><i class="cb tr" style="border-color:${th.o}"></i><i class="cb bl" style="border-color:${th.o}"></i><i class="cb br" style="border-color:${th.o}"></i>
+<div class="rch" style="background:${th.hb};color:${th.ht};border-bottom:3px double ${th.rule}">${crest}<div class="rcn"><b>${esc((sc.name||'').toUpperCase())}</b><div style="color:${th.hs}">${esc(sc.address||'')}</div><div style="color:${th.hs}">${esc([sc.phone,sc.email].filter(Boolean).join(' · '))}</div></div>${right}</div>
+<div class="rcrib" style="background:${th.rb};border:1px solid ${th.rbo};color:${th.rt}">TERMINAL REPORT CARD${o.term?' · '+esc(o.term.session)+' · '+esc(o.term.term):''}</div>
+<div class="rcrow"><div class="rcbio">${bio.map(x=>`<div><span>${x[0]}:</span><b>${esc(x[1])}</b></div>`).join('')}</div><div class="rcph">PASSPORT<br>PHOTO</div></div>
+<table class="rct"><thead><tr><th style="${thStyle}">S/N</th><th style="${thStyle}">Subject</th>${comps.map(k=>`<th style="${thStyle}">${esc(k.name)}<br>/${k.max}</th>`).join('')}<th style="${thStyle}">Total</th><th style="${thStyle}">Grade</th><th style="${thStyle}">Pos.</th><th style="${thStyle}">Remark</th><th style="${thStyle}">Class avg.</th></tr></thead>
+<tbody>${st.rows.map((r,i)=>`<tr style="background:${i%2?th.alt:'#FFFFFF'}"><td>${i+1}</td><td>${esc(r.subject)}</td>${comps.map(k=>`<td>${esc(r.marks&&r.marks[k.key]!==undefined?r.marks[k.key]:'–')}</td>`).join('')}<td><b>${r.total===null?'–':r.total}</b></td><td><b style="color:${GCOL[r.grade]||'#0F172A'}">${esc(r.grade||'–')}</b></td><td>${r.position?ordn(r.position):'–'}</td><td>${esc(r.remark||'')}</td><td>${r.class_avg??'–'}</td></tr>`).join('')}</tbody></table>
+${sm?`<div class="rcsum" style="background:${th.alt};color:${th.ac}">Total score: ${sm.total} &nbsp;·&nbsp; Average: ${sm.average}% &nbsp;·&nbsp; Position: ${ordn(sm.position)} of ${sm.size}</div>`:''}
+<div class="rclow"><div class="rcl"><div class="rcg"><div class="k">Days school opened</div><div>&nbsp;</div><div class="k">Days present / absent</div><div>&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div></div>
+<div class="rcbox"><b>Class teacher’s comment:</b></div><div class="rcbox"><b>Head teacher / Principal’s comment:</b></div>
+<div class="rcsig"><div>Class teacher’s signature</div><div>Principal / Head’s signature</div></div></div>
+<div class="rckey"><h4>GRADING KEY</h4>${key}</div></div>
+<div style="text-align:center;color:#64748B;font-size:9px;margin-top:8px">Generated with EduSchool Management</div></div></div>`}
 
 function showCards(c,bar,back,title,pages,backFn){
 view(`<div class="noprint"><button class="l" id="bk">← ${esc(back)}</button><h1>${esc(title)}</h1><p class="muted" style="margin:0 0 8px">${pages.length} report card${pages.length===1?'':'s'}. Tap the button, then choose <b>Save as PDF</b> as the printer.</p><button class="b" id="pr">Print / Save as PDF</button></div>${pages.join('')}`,bar);wireOut();
 $('bk').onclick=backFn;$('pr').onclick=()=>{try{window.print()}catch(e){alert('Printing is not available here. Open this page in Chrome.')}}}
 
 async function reportCards(c){
-const bar=barHtml(c.name,c.role||'School Admin'),back=`<button class="l" id="bk">← Back</button><h1>Report cards</h1>`,goBack=()=>c.role==='Examination Officer'?examHome(c):adminHome(c);
+const bar=barHtml(c.name,c.role||'School Admin'),back=`<button class="l" id="bk">← Back</button><h1>Report cards</h1>`,goBack=()=>c.role==='School Admin'?adminHome(c):examHome(c);
 const[so,g]=await Promise.all([secOptions(c),getTerm(c.sid)]);
 if(so.error||g.error){view(back+`<div class="err">${esc((so.error||g.error).message)}</div>`,bar);wireOut();$('bk').onclick=goBack;return}
 if(!g.term||!so.data.length){view(back+'<div class="warn">Set up a session, classes and class arms first.</div>',bar);wireOut();$('bk').onclick=goBack;return}
@@ -665,12 +736,13 @@ $('bk').onclick=goBack;
 $('go').onclick=async()=>{busy($('go'),true,'Show report cards');const r=await db.rpc('class_report_cards',{p_section:$('sa').value,p_term:g.term.id});busy($('go'),false,'Show report cards');
 if(r.error)return msg('m',r.error.message&&/does not exist/i.test(r.error.message)?'The database update 0008 has not been run yet.':friendly(r.error));
 const d=r.data,S=d.students||[];if(!S.length)return msg('m','No published results for this class yet. Publish the score sheets first.');
-const pages=S.map(stu=>reportCardHtml({school:d.school,cls:d.class,term:d.term,components:d.components,stu}));
+const bn=await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',c.sid),bands=bn.data||[];
+const pages=S.map(stu=>reportCardHtml({school:d.school,cls:d.class,term:d.term,components:d.components,bands,stu}));
 showCards(c,bar,'Report cards',d.class+' report cards',pages,()=>reportCards(c))}}
 
-function parentReport(c,ch,t){
-const bar=barHtml('EduSchool','Parent');
-showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary}})],()=>parentChild(c,ch))}
+async function parentReport(c,ch,t){
+const bar=barHtml('EduSchool','Parent'),bn=ch.school_id?await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',ch.school_id):{data:[]},bands=bn.data||[];
+showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary}})],()=>parentChild(c,ch))}
 
 (async function start(){
 if(!db){view(`<div class="err">The app could not load its connection library. Check your internet and reload.</div>`);return}
