@@ -147,8 +147,8 @@ const barHtml=(title,sub)=>'<!--BAR:'+encodeURIComponent(JSON.stringify([title,s
 const wireOut=()=>{};
 // ===== Shell: header, sidebar, bottom navigation, language =====
 let LANG='en';try{LANG=localStorage.getItem('edu.lang')==='ha'?'ha':'en'}catch(e){}
-const TX={en:{home:'Home',scores:'Enter Scores',cards:'Report Cards',more:'More',out:'Log out',review:'Review results',setup:'Set up school',students:'Students',add:'Add students',staff:'Staff and leadership',assign:'Assign teachers',parents:'Parent requests',link:'Link another child',lang:'Language',menu:'Menu',manage:'Manage',tagline:'Simplifying School Management.'},
-ha:{home:'Gida',scores:'Shigar da Maki',cards:'Takardun Sakamako',more:'Ƙari',out:'Fita',review:'Duba Sakamako',setup:'Saita Makaranta',students:'Ɗalibai',add:'Ƙara Ɗalibai',staff:'Ma’aikata da Shugabanci',assign:'Ba Malamai Aji',parents:'Buƙatun Iyaye',link:'Haɗa Wani Yaro',lang:'Harshe',menu:'Menu',manage:'Gudanarwa',tagline:'Sauƙaƙa Gudanar da Makaranta.'}};
+const TX={en:{home:'Home',scores:'Enter Scores',cards:'Report Cards',more:'More',out:'Log out',review:'Review results',setup:'Set up school',students:'Students',add:'Add students',staff:'Staff and leadership',assign:'Assign teachers',parents:'Parent requests',link:'Link another child',remarks:'Attendance and comments',lang:'Language',menu:'Menu',manage:'Manage',tagline:'Simplifying School Management.'},
+ha:{home:'Gida',scores:'Shigar da Maki',cards:'Takardun Sakamako',more:'Ƙari',out:'Fita',review:'Duba Sakamako',setup:'Saita Makaranta',students:'Ɗalibai',add:'Ƙara Ɗalibai',staff:'Ma’aikata da Shugabanci',assign:'Ba Malamai Aji',parents:'Buƙatun Iyaye',link:'Haɗa Wani Yaro',remarks:'Halarta da Sharhi',lang:'Harshe',menu:'Menu',manage:'Gudanarwa',tagline:'Sauƙaƙa Gudanar da Makaranta.'}};
 const tx=k=>(TX[LANG]&&TX[LANG][k])||TX.en[k]||k;
 const SHELL={title:'EduSchool Management',sub:'',signed:false,term:''};let NAV=null,NAVACT='home';
 const initials=n=>String(n||'E').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
@@ -160,8 +160,8 @@ function bnavHtml(){if(!NAV)return'';return NAV.items.slice(0,3).map((a,i)=>`<bu
 function renderShell(){$('bar').innerHTML=headerHtml();$('side').innerHTML=sideHtml();$('bnav').innerHTML=bnavHtml();document.body.classList.toggle('hasnav',!!NAV)}
 function openDrawer(){$('drawer').innerHTML=`<div class="dv" data-nav="close"></div><div class="dp" role="dialog" aria-label="${esc(tx('more'))}"><div class="dh"><b class="hd">${esc(tx('more'))}</b><button class="s" data-nav="close" aria-label="Close">×</button></div>${NAV.more.map((a,i)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="m:${i}">${esc(tx(a.t))}</button>`).join('')}<div class="sg">${esc(tx('lang'))}</div><div class="lang2"><button class="s" data-lang="en" aria-pressed="${LANG==='en'}">English</button><button class="s" data-lang="ha" aria-pressed="${LANG==='ha'}">Hausa</button></div><button class="si" data-out="1">${esc(tx('out'))}</button></div>`;$('drawer').hidden=false}
 function navFor(role,c){const A=Object.assign({role:'School Admin'},c),I=(k,t,go)=>({k,t,go});
-if(role==='school_admin')return{items:[I('home','home',()=>adminHome(c)),I('review','review',()=>examHome(A)),I('cards','cards',()=>reportCards(A))],more:[I('setup','setup',()=>setup(c)),I('add','add',()=>enrol(c)),I('students','students',()=>studentList(c)),I('staff','staff',()=>staff(c)),I('assign','assign',()=>assign(c)),I('parents','parents',()=>parentRequests(c))]};
-if(role==='review')return{items:[I('home','home',()=>examHome(c)),I('cards','cards',()=>reportCards(c))],more:[]};
+if(role==='school_admin')return{items:[I('home','home',()=>adminHome(c)),I('review','review',()=>examHome(A)),I('cards','cards',()=>reportCards(A))],more:[I('setup','setup',()=>setup(c)),I('add','add',()=>enrol(c)),I('students','students',()=>studentList(c)),I('staff','staff',()=>staff(c)),I('assign','assign',()=>assign(c)),I('parents','parents',()=>parentRequests(c)),I('remarks','remarks',()=>remarks(A))]};
+if(role==='review')return{items:[I('home','home',()=>examHome(c)),I('cards','cards',()=>reportCards(c))],more:[I('remarks','remarks',()=>remarks(c))]};
 if(role==='teacher')return{items:[I('home','scores',()=>teacherHome(c))],more:[]};
 if(role==='parent')return{items:[I('home','home',()=>parentHome(c))],more:[I('link','link',()=>parentLink(c.uname,null,()=>parentHome(c)))]};
 return{items:[],more:[]}}
@@ -240,9 +240,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c))}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c))}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -254,6 +254,7 @@ const bad=[ses,cls,sec,sub].find(r=>r.error);
 if(bad)return view(`<div class="err">Could not load setup: ${esc(bad.error.message)}</div>`,barHtml(c.name,'School Admin'));
 const classes=[...cls.data].sort((a,b)=>ALLC.indexOf(a.name)-ALLC.indexOf(b.name)),have=new Set(classes.map(x=>x.name));
 const cur=ses.data.find(x=>x.is_current);
+const tms=cur?await db.from('terms').select('id,name,days_opened').eq('session_id',cur.id).order('name'):{data:[]};
 const cm=await db.from('assessment_components').select('name,max_score').eq('school_id',c.sid).order('sort');
 view(`<button class="l" id="bk">← Back</button><h1>Set up school</h1>${note?`<div class="ok">${esc(note)}</div>`:''}
 <div id="m" class="err" hidden role="alert"></div>
@@ -270,7 +271,8 @@ ${classes.length?`<div class="two"><div><label for="sc">Add to</label><select id
 ${sub.data.length?`<div class="chips">${sub.data.map(x=>`<span class="chip">${esc(x.name)}</span>`).join('')}</div>`:'<p class="muted" style="margin:0">No subjects yet.</p>'}
 <label for="sb">Add subjects (one per line or separated by commas)</label><textarea id="sb" placeholder="Mathematics&#10;English Language"></textarea>
 <button class="l" id="fc">Fill with common subjects</button><button class="b" id="asb" style="margin-top:4px">Add subjects</button></div>
-<div class="card"><h2 style="margin-top:0">5. Scores and grades</h2>${cm.error?'<p class="muted" style="margin:0">Score settings are not ready yet (database update 0005 is needed).</p>':cm.data.length?`<div class="chips">${cm.data.map(x=>`<span class="chip">${esc(x.name)} ${x.max_score}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">Total ${cm.data.reduce((a,x)=>a+Number(x.max_score),0)}. Grades A to F use the standard bands.</p>`:'<p class="muted" style="margin:0">Not set yet. Standard: First CA 20, Second CA 20, Exam 60 = 100, grades A to F.</p><button class="b" id="ud">Use the standard structure</button>'}</div>`,barHtml(c.name,'School Admin'));wireOut();
+<div class="card"><h2 style="margin-top:0">5. Scores and grades</h2>${cm.error?'<p class="muted" style="margin:0">Score settings are not ready yet (database update 0005 is needed).</p>':cm.data.length?`<div class="chips">${cm.data.map(x=>`<span class="chip">${esc(x.name)} ${x.max_score}</span>`).join('')}</div><p class="muted" style="margin:4px 0 0">Total ${cm.data.reduce((a,x)=>a+Number(x.max_score),0)}. Grades A to F use the standard bands.</p>`:'<p class="muted" style="margin:0">Not set yet. Standard: First CA 20, Second CA 20, Exam 60 = 100, grades A to F.</p><button class="b" id="ud">Use the standard structure</button>'}</div>
+${tms.error||!cur||!(tms.data||[]).length?'':`<div class="card"><h2 style="margin-top:0">6. School days</h2><p class="muted" style="margin:0">How many days school opened in each term. Used for attendance on report cards.</p>${tms.data.map(t=>`<label for="do-${t.id}">${esc(t.name)}</label><input id="do-${t.id}" inputmode="numeric" value="${t.days_opened??''}" placeholder="e.g. 60">`).join('')}<button class="b" id="sdo">Save school days</button></div>`}`,barHtml(c.name,'School Admin'));wireOut();
 $('bk').onclick=()=>adminHome(c);
 $('ns').oninput=()=>{const m=/(\d{4})/.exec($('ns').value);$('sp').textContent=m?'Will be saved as '+m[1]+'/'+(+m[1]+1):''};
 $('cs').onclick=async()=>{const ym=/(\d{4})/.exec($('ns').value),y=ym?+ym[1]:0;
@@ -294,6 +296,10 @@ if(!rows.length)return msg('m','Arm '+n+' already exists there.');
 busy($('as'),true,'Add arm');const r=await db.from('sections').insert(rows);
 if(r.error){busy($('as'),false,'Add arm');return msg('m',dupMsg(r.error))}setup(c,`Arm ${n} added to ${rows.length} class${rows.length>1?'es':''}.`)};
 if($('ud'))$('ud').onclick=async()=>{busy($('ud'),true,'Use the standard structure');const r=await db.rpc('ensure_defaults',{p_school:c.sid});if(r.error){busy($('ud'),false,'Use the standard structure');return msg('m',friendly(r.error))}setup(c,'Standard scores and grades saved.')};
+if($('sdo'))$('sdo').onclick=async()=>{const rows=[];for(const t of tms.data){const v=($('do-'+t.id).value||'').trim();if(v==='')continue;const n=Number(v);if(!Number.isInteger(n)||n<0||n>366)return msg('m','School days must be a whole number from 0 to 366.');rows.push([t.id,n])}
+if(!rows.length)return msg('m','Type the number of school days first.');busy($('sdo'),true,'Save school days');
+for(const[id,n]of rows){const x=await db.from('terms').update({days_opened:n}).eq('id',id);if(x.error){busy($('sdo'),false,'Save school days');return msg('m',friendly(x.error))}}
+setup(c,'School days saved.')};
 $('fc').onclick=()=>{$('sb').value=COMMON.filter(x=>!sub.data.some(y=>y.name.toLowerCase()===x.toLowerCase())).join('\n')};
 $('asb').onclick=async()=>{const seen=new Set(sub.data.map(x=>x.name.toLowerCase()));
 const names=[...new Set($('sb').value.split(/[\n,]/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))].filter(x=>!seen.has(x.toLowerCase()));
@@ -477,10 +483,11 @@ busy($('add'),false,'Add to school');if(x.error)return msg('m',friendly(x.error)
 
 // ===== School Admin: assign teachers to class arms and subjects =====
 async function assign(c,note){
-const[so,tr,sj,as]=await Promise.all([secOptions(c),
+const[so,tr,sj,as,cts]=await Promise.all([secOptions(c),
 db.from('school_members').select('user_id,profiles(full_name)').eq('school_id',c.sid).eq('role','teacher').eq('active',true),
 db.from('subjects').select('id,name').eq('school_id',c.sid).order('name'),
-db.from('teacher_assignments').select('id,teacher_id,section_id,subject_id').eq('school_id',c.sid)]);
+db.from('teacher_assignments').select('id,teacher_id,section_id,subject_id').eq('school_id',c.sid),
+db.from('sections').select('id,class_teacher_id').eq('school_id',c.sid)]);
 const bad=[so,tr,sj,as].find(x=>x.error);
 const back=`<button class="l" id="bk">← Back</button><h1>Assign teachers</h1>`;
 if(bad){view(back+`<div class="err">Could not load: ${esc(bad.error.message)}</div>`,barHtml(c.name,'School Admin'));wireOut();$('bk').onclick=()=>adminHome(c);return}
@@ -492,8 +499,9 @@ view(back+`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err
 <fieldset><legend>Class arms</legend>${so.data.map(x=>`<label class="chk"><input type="checkbox" class="ar" value="${x.id}"> ${esc(x.label)}</label>`).join('')}</fieldset>
 <fieldset><legend>Subjects</legend>${sj.data.map(x=>`<label class="chk"><input type="checkbox" class="sb" value="${x.id}"> ${esc(x.name)}</label>`).join('')}</fieldset>
 <button class="b" id="go">Assign</button><p class="muted" style="margin:6px 0 0">Every ticked class arm gets every ticked subject for this teacher.</p></div>
-<h2>Current assignments</h2>${tr.data.map(t=>{const mine=as.data.filter(a=>a.teacher_id===t.user_id);return`<div class="card"><b>${esc(tn(t))}</b><div class="chips">${mine.length?mine.map(a=>`<span class="chip">${esc(sn[a.section_id]||'?')} · ${esc(bn[a.subject_id]||'?')}<button class="rmx" data-del="${a.id}" aria-label="Remove">×</button></span>`).join(''):'<span class="muted">nothing assigned yet</span>'}</div></div>`}).join('')}`,barHtml(c.name,'School Admin'));wireOut();
+${ctCard(so,tr,cts,tn)}<h2>Current assignments</h2>${tr.data.map(t=>{const mine=as.data.filter(a=>a.teacher_id===t.user_id);return`<div class="card"><b>${esc(tn(t))}</b><div class="chips">${mine.length?mine.map(a=>`<span class="chip">${esc(sn[a.section_id]||'?')} · ${esc(bn[a.subject_id]||'?')}<button class="rmx" data-del="${a.id}" aria-label="Remove">×</button></span>`).join(''):'<span class="muted">nothing assigned yet</span>'}</div></div>`}).join('')}`,barHtml(c.name,'School Admin'));wireOut();
 $('bk').onclick=()=>adminHome(c);
+if($('cb'))$('cb').onclick=async()=>{const x=await db.rpc('set_class_teacher',{p_section:$('cs').value,p_teacher:$('ct').value||null});if(x.error)return msg('m',friendly(x.error));assign(c,'Class teacher saved.')};
 document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{b.disabled=true;const x=await db.from('teacher_assignments').delete().eq('id',b.dataset.del);if(x.error){b.disabled=false;return msg('m',friendly(x.error))}assign(c,'Removed.')});
 $('go').onclick=async()=>{const t=$('tt').value,arms=[...document.querySelectorAll('.ar')].filter(x=>x.checked).map(x=>x.value),subs=[...document.querySelectorAll('.sb')].filter(x=>x.checked).map(x=>x.value);
 if(!arms.length||!subs.length)return msg('m','Tick at least one class arm and one subject.');
@@ -524,14 +532,18 @@ const term=(tm.data||[]).find(t=>t.academic_sessions&&t.academic_sessions.is_cur
 const cur=(tm.data||[]).filter(t=>t.academic_sessions&&t.academic_sessions.is_current).sort((a,b)=>a.name.localeCompare(b.name))[0];
 const T=cur||term;
 const list=as.data||[];
+const ctq=await db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid),myArms=ctq.error?[]:(ctq.data||[]);
 let sheets=[];if(T&&list.length){const r=await db.from('score_sheets').select('section_id,subject_id,status').eq('term_id',T.id);sheets=r.data||[]}
 const lbl=a=>(a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'Class')+' · '+(a.subjects?a.subjects.name:'Subject');
 view(`<h1>My classes</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}${T?`<br>${esc(T.academic_sessions.name)} · ${esc(T.name)}`:''}</p>
 ${!T?'<div class="warn">No current term yet. Ask the School Admin to set up the session and terms.</div>':!list.length?'<div class="warn">No classes assigned to you yet. Ask the School Admin to assign your classes and subjects.</div>':
 list.map((a,i)=>{const sh=sheets.find(x=>x.section_id===a.section_id&&x.subject_id===a.subject_id),p=SHEET_ST[sh?sh.status:'draft'];
 return`<button class="menu" data-i="${i}"><span><b>${esc(lbl(a))}</b><small>${sh?p[0]:'Not started'}</small></span><span class="go">${sh&&!['draft','returned'].includes(sh.status)?'View':'Enter scores'}</span></button>`}).join('')}
+${myArms.length?`<button class="menu" id="gm"><span><b>Attendance and comments</b><small>You are class teacher of ${esc(myArms.map(x=>(x.classes?x.classes.name:'')+' '+x.name).join(', '))}</small></span><span class="go">Open</span></button>`:''}
 <div class="card"><p class="muted" style="margin:0">You need an internet connection to enter scores. Offline entry is planned for a later phase.</p></div>`,barHtml(c.name,'Teacher'));wireOut();
-document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>teacherSheet(c,T,list[+b.dataset.i],lbl(list[+b.dataset.i])))}
+document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>teacherSheet(c,T,list[+b.dataset.i],lbl(list[+b.dataset.i])));
+if($('gm'))$('gm').onclick=()=>remarks(c);
+if(NAV&&myArms.length){NAV.more=[{k:'remarks',t:'remarks',go:()=>remarks(c)}];renderShell()}}
 
 async function teacherSheet(c,term,a,label,note){
 const o=await db.rpc('open_sheet',{p_term:term.id,p_section:a.section_id,p_subject:a.subject_id});
@@ -599,8 +611,9 @@ view(`<h1>Review results</h1><p class="muted" style="margin:0 0 8px">${esc(g.ter
 <div class="chips" style="margin-bottom:8px">${Object.entries(GRP).map(([k,v])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}" style="flex:none;padding:0 12px;height:40px">${v[0]}</button>`).join('')}</div>
 ${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status];return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b>${esc(r.label)}</b><small>${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?'Not started':p[0]}</span></button>`}).join(''):'<p class="muted">Nothing here.</p>'}
 <button class="menu" id="grc"><span><b>Report cards</b><small>Print or save report cards for a class</small></span><span class="go">Open</span></button>
+<button class="menu" id="grm"><span><b>Attendance and comments</b><small>Head or principal’s comment, days present</small></span><span class="go">Open</span></button>
 <div class="card"><p class="muted" style="margin:0">Only teacher assignments appear here. Assign teachers first (School Admin → Assign teachers).</p></div>`,bar);wireOut();
-$('grc').onclick=()=>reportCards(c);
+$('grc').onclick=()=>reportCards(c);$('grm').onclick=()=>remarks(c);
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>examHome(c,b.dataset.f));
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>examSheet(c,g.term,rows[+b.dataset.i],filter))}
 
@@ -702,6 +715,7 @@ const GCOL={A:'#15803D',B:'#0B1F4B',C:'#1E40AF',D:'#B45309',E:'#B45309',F:'#B91C
 function reportCardHtml(o){
 const sc=o.school||{},st=o.stu,sm=st.summary,pos=sm&&[1,2,3].includes(sm.position)?sm.position:0,th=RCT[pos],comps=o.components||[],ini=initials(sc.name);
 const next=o.term&&o.term.next_resumption?new Date(o.term.next_resumption).toLocaleDateString():'To be announced';
+const od=o.term&&o.term.days_opened!=null?o.term.days_opened:'',dp=st.days_present!=null?st.days_present:'',ab=(od!==''&&dp!=='')?od-dp:'';
 const crest=`<div class="rcc" style="background:#0B1F4B;color:#FFFFFF;border-color:#C9A227">${esc(ini)}</div>`;
 const right=pos?`<div class="rcm" style="background:${th.sb};border-color:${th.sr};color:${th.st}"><b>${th.sl[0]}</b><span>${th.sl[1]}</span></div>`:crest;
 const bands=[...(o.bands||[])].sort((a,b)=>b.min_score-a.min_score),key=bands.map((b,i)=>`<div><b style="color:${GCOL[b.grade]||'#0F172A'}">${esc(b.grade)}</b> ${b.min_score}–${i===0?100:Number(bands[i-1].min_score)-1} ${esc(b.remark||'')}</div>`).join('')||'<div>Not available</div>';
@@ -715,8 +729,8 @@ return`<div class="rcpage" style="border:3px solid ${th.o};padding:4px"><div cla
 <table class="rct"><thead><tr><th style="${thStyle}">S/N</th><th style="${thStyle}">Subject</th>${comps.map(k=>`<th style="${thStyle}">${esc(k.name)}<br>/${k.max}</th>`).join('')}<th style="${thStyle}">Total</th><th style="${thStyle}">Grade</th><th style="${thStyle}">Pos.</th><th style="${thStyle}">Remark</th><th style="${thStyle}">Class avg.</th></tr></thead>
 <tbody>${st.rows.map((r,i)=>`<tr style="background:${i%2?th.alt:'#FFFFFF'}"><td>${i+1}</td><td>${esc(r.subject)}</td>${comps.map(k=>`<td>${esc(r.marks&&r.marks[k.key]!==undefined?r.marks[k.key]:'–')}</td>`).join('')}<td><b>${r.total===null?'–':r.total}</b></td><td><b style="color:${GCOL[r.grade]||'#0F172A'}">${esc(r.grade||'–')}</b></td><td>${r.position?ordn(r.position):'–'}</td><td>${esc(r.remark||'')}</td><td>${r.class_avg??'–'}</td></tr>`).join('')}</tbody></table>
 ${sm?`<div class="rcsum" style="background:${th.alt};color:${th.ac}">Total score: ${sm.total} &nbsp;·&nbsp; Average: ${sm.average}% &nbsp;·&nbsp; Position: ${ordn(sm.position)} of ${sm.size}</div>`:''}
-<div class="rclow"><div class="rcl"><div class="rcg"><div class="k">Days school opened</div><div>&nbsp;</div><div class="k">Days present / absent</div><div>&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div></div>
-<div class="rcbox"><b>Class teacher’s comment:</b></div><div class="rcbox"><b>Head teacher / Principal’s comment:</b></div>
+<div class="rclow"><div class="rcl"><div class="rcg"><div class="k">Days school opened</div><div>${esc(od)}&nbsp;</div><div class="k">Days present</div><div>${esc(dp)}&nbsp;</div><div class="k">Days absent</div><div>${esc(ab)}&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div></div>
+<div class="rcbox"><b>Class teacher’s comment:</b> ${esc(st.class_comment||'')}</div><div class="rcbox"><b>Head teacher / Principal’s comment:</b> ${esc(st.head_comment||'')}</div>
 <div class="rcsig"><div>Class teacher’s signature</div><div>Principal / Head’s signature</div></div></div>
 <div class="rckey"><h4>GRADING KEY</h4>${key}</div></div>
 <div style="text-align:center;color:#64748B;font-size:9px;margin-top:8px">Generated with EduSchool Management</div></div></div>`}
@@ -742,7 +756,49 @@ showCards(c,bar,'Report cards',d.class+' report cards',pages,()=>reportCards(c))
 
 async function parentReport(c,ch,t){
 const bar=barHtml('EduSchool','Parent'),bn=ch.school_id?await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',ch.school_id):{data:[]},bands=bn.data||[];
-showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary}})],()=>parentChild(c,ch))}
+showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary,days_present:t.days_present,class_comment:t.class_comment,head_comment:t.head_comment}})],()=>parentChild(c,ch))}
+
+
+function ctCard(so,tr,cts,tn){const nm={};(cts&&cts.data||[]).forEach(x=>{const t=tr.data.find(y=>y.user_id===x.class_teacher_id);if(t)nm[x.id]=tn(t)});
+return`<div class="card"><h2 style="margin-top:0">Class teacher</h2><p class="muted" style="margin:0 0 6px">The class teacher writes attendance and comments on report cards.</p>
+${so.data.map(x=>`<div class="sch"><b>${esc(x.label)}</b><span class="muted">${esc(nm[x.id]||'not set')}</span></div>`).join('')}
+<label for="cs">Class arm</label><select id="cs">${so.data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select>
+<label for="ct">Class teacher</label><select id="ct"><option value="">(none)</option>${tr.data.map(x=>`<option value="${x.user_id}">${esc(tn(x))}</option>`).join('')}</select><button class="b" id="cb">Set class teacher</button></div>`}
+
+// ===== Attendance and comments (class teacher, heads, School Admin) =====
+async function remarks(c,note,pick){
+const teacherMode=!c.role,bar=barHtml(c.name,teacherMode?'Teacher':c.role);
+const goBack=()=>teacherMode?teacherHome(c):c.role==='School Admin'?adminHome(c):examHome(c);
+const head=`<button class="l" id="bk">← Back</button><h1>Attendance and comments</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=goBack};
+const[g,ar]=await Promise.all([getTerm(c.sid),teacherMode?db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid):secOptions(c)]);
+if(g.error||ar.error)return out(`<div class="err">${esc((g.error||ar.error).message)}</div>`);
+const arms=teacherMode?(ar.data||[]).map(x=>({id:x.id,label:(x.classes?x.classes.name:'')+' '+x.name})):ar.data;
+if(!g.term)return out('<div class="warn">No current term yet. The School Admin must set up the session and terms.</div>');
+if(!arms.length)return out(teacherMode?'<div class="warn">You are not a class teacher yet. Ask the School Admin to make you the class teacher of a class arm (Assign teachers).</div>':'<div class="warn">Set up classes and class arms first.</div>');
+const sel=pick&&arms.some(a=>a.id===pick)?pick:arms[0].id;
+const[st,rm,td]=await Promise.all([db.from('students').select('id,full_name,admission_no').eq('section_id',sel).eq('status','enrolled').order('full_name'),
+db.from('report_remarks').select('student_id,days_present,class_comment,head_comment').eq('term_id',g.term.id).eq('section_id',sel),
+db.from('terms').select('days_opened').eq('id',g.term.id).single()]);
+if(st.error||rm.error)return out(`<div class="err">${esc((st.error||rm.error).message)}</div><p class="muted">If this says the table does not exist, the database update 0010 has not been run yet.</p>`);
+const opened=td.data&&td.data.days_opened!=null?td.data.days_opened:null,R={};(rm.data||[]).forEach(x=>{R[x.student_id]=x});
+out(`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div>
+<div class="card"><label for="sa" style="margin-top:0">Class and arm</label><select id="sa">${arms.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.label)}</option>`).join('')}</select>
+<p class="muted" style="margin:8px 0 0">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)} · School days: <b>${opened===null?'not set (ask the School Admin)':opened}</b></p></div>
+${(st.data||[]).length?st.data.map(s=>{const r=R[s.id]||{};return`<div class="card" data-s="${s.id}"><b>${esc(s.full_name)}</b> <span class="muted">${esc(s.admission_no)}</span>
+<label>Days present${opened!==null?` (of ${opened})`:''}</label><input data-k="days_present" inputmode="numeric" value="${r.days_present??''}">
+<label>Class teacher’s comment</label><textarea data-k="class_comment" maxlength="300" rows="2">${esc(r.class_comment||'')}</textarea>
+<label>Head / Principal’s comment${teacherMode?' (the head writes this)':''}</label><textarea data-k="head_comment" maxlength="300" rows="2" ${teacherMode?'disabled':''}>${esc(r.head_comment||'')}</textarea></div>`}).join('')+'<button class="b" id="sv">Save</button>':'<div class="warn">There are no students in this class arm.</div>'}`);
+$('sa').onchange=()=>remarks(c,null,$('sa').value);
+const D={};document.querySelectorAll('[data-s]').forEach(card=>card.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;(D[card.dataset.s]=D[card.dataset.s]||{})[k]=e.target.value}));
+if($('sv'))$('sv').onclick=async()=>{const rows=[];
+for(const[id,f]of Object.entries(D)){const row={student_id:id};
+if('days_present' in f){const v=String(f.days_present).trim();if(v==='')row.days_present=null;else{const n=Number(v);if(!Number.isInteger(n)||n<0||(opened!==null&&n>opened))return msg('m','Days present must be a whole number from 0'+(opened!==null?' to '+opened:'')+'.');row.days_present=n}}
+if('class_comment' in f)row.class_comment=String(f.class_comment).trim()||null;
+if(!teacherMode&&'head_comment' in f)row.head_comment=String(f.head_comment).trim()||null;
+rows.push(row)}
+if(!rows.length)return msg('m','Nothing changed.');
+busy($('sv'),true,'Save');const x=await db.rpc('save_remarks',{p_term:g.term.id,p_rows:rows});busy($('sv'),false,'Save');
+if(x.error)return msg('m',friendly(x.error));remarks(c,`${rows.length} student${rows.length>1?'s':''} saved.`,sel)}}
 
 (async function start(){
 if(!db){view(`<div class="err">The app could not load its connection library. Check your internet and reload.</div>`);return}
