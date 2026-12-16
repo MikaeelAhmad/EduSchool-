@@ -82,6 +82,8 @@ input.sc{width:68px;min-height:48px;text-align:center;padding:0 4px}input.sc.bad
 .idb{display:flex;gap:3mm;padding:2mm 3mm;flex:1;min-height:0}.idp{width:22mm;height:27.5mm;flex:none;border:.3mm solid #94A3B8;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#64748B}
 .idq{width:26mm;height:26mm;flex:none;image-rendering:pixelated}
 @media screen{.idsheet{zoom:.5;margin-bottom:8mm}}
+.exsheet{grid-template-columns:93mm 93mm;grid-auto-rows:134mm}.exsheet .idc{width:93mm;height:134mm}
+.exs{columns:2;margin:0;padding:0 3mm 0 7mm;font-size:7pt}.exi{padding:0 3mm;font-size:7pt;white-space:pre-line}.exg{display:flex;gap:6mm;margin:auto 3mm 2mm;text-align:center;font-size:7pt;align-items:flex-end}.exg div{flex:1;border-top:.3mm solid #0F172A}
 @media print{html,body{background:#fff!important}.hdr,#side,#bnav,#drawer,footer,.noprint{display:none!important}main{max-width:none!important;padding:0!important}.layout{display:block}.rcpage{margin:0;break-after:page;page-break-after:always;font-size:11px}.rcpage:last-child{break-after:auto;page-break-after:auto}}
 footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);border-top:1px solid var(--line);background:#fff}
 @media(max-width:767px){body.hasnav footer{padding-bottom:84px}}
@@ -248,9 +250,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gsg','My signature','Draw or upload your signature')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gex','Exam cards','Exam numbers and instructions')}${menu('gsg','My signature','Draw or upload your signature')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -667,10 +669,12 @@ view(`<h1>Review results</h1><p class="muted" style="margin:0 0 8px">${esc(g.ter
 <div class="chips" style="margin-bottom:8px">${Object.entries(GRP).map(([k,v])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}" style="flex:none;padding:0 12px;height:40px">${v[0]}</button>`).join('')}</div>
 ${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status];return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b>${esc(r.label)}</b><small>${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?'Not started':p[0]}</span></button>`}).join(''):'<p class="muted">Nothing here.</p>'}
 ${c.role==='School Admin'?'':menu('gsg','My signature','Draw or upload your signature')}
+${c.role==='Examination Officer'?menu('gex','Exam cards','Exam numbers and instructions'):''}
 <button class="menu" id="grc"><span><b>Report cards</b><small>Print or save report cards for a class</small></span><span class="go">Open</span></button>
 <button class="menu" id="grm"><span><b>Attendance and comments</b><small>Head or principal’s comment, days present</small></span><span class="go">Open</span></button>
 <div class="card"><p class="muted" style="margin:0">Only teacher assignments appear here. Assign teachers first (School Admin → Assign teachers).</p></div>`,bar);wireOut();
 if($('gsg'))$('gsg').onclick=()=>mySig(c,()=>examHome(c));
+if($('gex'))$('gex').onclick=()=>examCards(c,()=>examHome(c));
 $('grc').onclick=()=>reportCards(c);$('grm').onclick=()=>remarks(c);
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>examHome(c,b.dataset.f));
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>examSheet(c,g.term,rows[+b.dataset.i],filter))}
@@ -896,6 +900,31 @@ view(`<div class="noprint"><button class="l" id="bk">← ID cards</button><h1>${
 $('bk').onclick=()=>idCards(c,sec);
 $('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}};
 $('rv').onclick=async()=>{if(!confirm('Cancel this card? A new one will be issued next time.'))return;const r=await db.rpc('revoke_id_card',{p_card:$('lc').value});if(r.error)return msg('m',friendly(r.error));idCards(c,sec,'Card cancelled. Tap Show ID cards to issue a new one.')}}
+
+// ===== Exam cards =====
+const EXINS='1. Bring this card to every paper.\n2. Be seated 15 minutes before the exam starts.\n3. No phones, books or written materials in the hall.\n4. Write your exam number on every answer sheet.\n5. Any form of cheating will be punished.';
+function exSheets(sc,br,d,term,ph){
+const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
+const card=x=>`<div class="idc"><div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">EXAMINATION CARD · ${esc(term)}</span></div></div>
+<div style="display:flex;gap:3mm;padding:2mm 3mm">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div>Exam No:<br><b style="font-size:12pt">${esc(x.exam_no)}</b><br><b>${esc(x.full_name)}</b><br>Adm. No: ${esc(x.admission_no)}<br>Class: ${esc(x.class)}</div></div>
+<b style="padding:0 3mm">Subjects</b><ol class="exs">${d.subjects.map(n=>`<li>${esc(n)}</li>`).join('')}</ol><b style="padding:1mm 3mm 0">Instructions</b><div class="exi">${esc(d.instructions||EXINS)}</div>
+<div class="exg"><div>Student’s signature</div><div>${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:8mm;max-width:100%;margin:-8.5mm auto 0">`:''}Principal / Head</div></div></div>`;
+let h='';for(let i=0;i<d.cards.length;i+=4)h+=`<div class="idsheet exsheet">${d.cards.slice(i,i+4).map(card).join('')}</div>`;return h}
+async function examCards(c,back,pick,note){
+const bar=barHtml(c.name,c.role||'School Admin'),admin=!c.role||c.role==='School Admin',head=`<button class="l" id="bk">← Back</button><h1>Exam cards</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=back};
+const[so,g,s]=await Promise.all([secOptions(c),getTerm(c.sid),db.from('schools').select('name,address,phone,settings').eq('id',c.sid).single()]);
+const bad=[so,g,s].find(x=>x.error);if(bad)return out(`<div class="err">${esc(friendly(bad.error))}</div>`);
+if(!g.term||!so.data.length)return out('<div class="warn">Set up a session, classes and class arms first.</div>');
+const term=g.term.academic_sessions.name+' · '+g.term.name,ins=(s.data.settings||{}).exam_instructions||EXINS;
+out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<button class="b" id="go">Show exam cards</button></div>`);
+$('go').onclick=async()=>{const sec=$('sa').value;busy($('go'),true,'Show exam cards');
+try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:admin?$('in').value:null});if(r.error)throw r.error;
+const d=r.data;if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
+if(!d.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
+const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));br.headSig=(await loadSigs(sec)).head;
+view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted">${d.cards.length} card(s), 4 per A4. Print at 100% scale.</p><div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button></div><div>${exSheets(s.data,br,d,term,ph)}</div>`,bar);wireOut();
+$('bk').onclick=()=>examCards(c,back,sec);$('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}}}
+catch(e){busy($('go'),false,'Show exam cards');msg('m',friendly(e))}}}
 
 // ===== Signatures =====
 const sigImg=u=>u?`<img src="${u}" alt="" style="display:block;height:28px;max-width:100%;margin:-32px auto 4px">`:'';
