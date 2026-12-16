@@ -76,6 +76,12 @@ input.sc{width:68px;min-height:48px;text-align:center;padding:0 4px}input.sc.bad
 .rckey{width:118px;border:1px solid #94A3B8;padding:6px;font-size:10.5px;flex:none}.rckey h4{margin:0 0 4px;font-size:10px;letter-spacing:.08em;text-align:center;border-bottom:1px solid #94A3B8;padding-bottom:3px}.rckey div{padding:1px 0}
 .rcsig{display:flex;gap:30px;margin-top:22px;font-size:11px;text-align:center}.rcsig div{flex:1;border-top:1px solid #0F172A;padding-top:3px}
 @page{size:A4;margin:10mm}
+.idsheet{display:grid;grid-template-columns:85.6mm 85.6mm;grid-auto-rows:54mm;gap:4mm;justify-content:center;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.idc{box-sizing:border-box;width:85.6mm;height:54mm;border:.3mm solid #64748B;border-radius:3mm;overflow:hidden;background:#fff;color:#0F172A;font:7.5pt/1.25 Arial,sans-serif;break-inside:avoid;display:flex;flex-direction:column}
+.idh{display:flex;gap:2mm;align-items:center;padding:1.5mm 3mm;color:#fff;height:12mm;box-sizing:border-box;font-size:8.5pt}.idh img{width:9mm;height:9mm;object-fit:contain;background:#fff;border-radius:1mm}
+.idb{display:flex;gap:3mm;padding:2mm 3mm;flex:1;min-height:0}.idp{width:22mm;height:27.5mm;flex:none;border:.3mm solid #94A3B8;object-fit:cover;display:flex;align-items:center;justify-content:center;color:#64748B}
+.idq{width:26mm;height:26mm;flex:none;image-rendering:pixelated}
+@media screen{.idsheet{zoom:.5;margin-bottom:8mm}}
 @media print{html,body{background:#fff!important}.hdr,#side,#bnav,#drawer,footer,.noprint{display:none!important}main{max-width:none!important;padding:0!important}.layout{display:block}.rcpage{margin:0;break-after:page;page-break-after:always;font-size:11px}.rcpage:last-child{break-after:auto;page-break-after:auto}}
 footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);border-top:1px solid var(--line);background:#fff}
 @media(max-width:767px){body.hasnav footer{padding-bottom:84px}}
@@ -84,6 +90,7 @@ footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);borde
 <header id="bar"></header><div class="layout"><aside id="side"></aside><main id="app"><p class="center muted">Loading…</p></main></div><nav id="bnav" aria-label="Main"></nav><div id="drawer" hidden></div>
 <footer>EduSchool Management · Simplifying School Management.<br>Developed by EduResearch Hub</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Public values only. The publishable key is safe in the browser; Row Level Security protects the data.
@@ -241,9 +248,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -849,6 +856,40 @@ if(!rows.length)return msg('m','Nothing changed.');
 busy($('sv'),true,'Save');const x=await db.rpc('save_remarks',{p_term:g.term.id,p_rows:rows});busy($('sv'),false,'Save');
 if(x.error)return msg('m',friendly(x.error));remarks(c,`${rows.length} student${rows.length>1?'s':''} saved.`,sel)}}
 
+
+// ===== Student ID cards =====
+function idQr(t){const q=qrcode(0,'M');q.addData('EDU-ID:'+t);q.make();return q.createDataURL(6,12)}
+const idDate=d=>String(d).split('-').reverse().join('/');
+function idSheets(sc,br,cards,ph){
+const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
+const head=sub=>`<div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">${esc(sub)}</span></div></div>`;
+const front=x=>`<div class="idc">${head('STUDENT IDENTITY CARD')}<div class="idb">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div><b style="font-size:10pt">${esc(x.full_name)}</b><br>Adm. No: <b>${esc(x.admission_no)}</b><br>Class: <b>${esc(x.class)}</b><br>Gender: ${esc(x.gender||'–')}<br>Valid until: <b>${idDate(x.expires_on)}</b></div></div></div>`;
+const back=x=>`<div class="idc">${head(br.motto||'')}<div class="idb"><img class="idq" src="${idQr(x.token)}" alt="QR"><div style="display:flex;flex-direction:column;flex:1">This card is the property of the school. If found, please return it to:<br><b>${esc(sc.address||sc.name||'')}</b><br>${esc(sc.phone||'')}<div style="margin-top:auto;border-top:.3mm solid #0F172A;text-align:center">Head’s signature</div></div></div></div>`;
+let h='';for(let i=0;i<cards.length;i+=8){const g=cards.slice(i,i+8);
+h+=`<div class="idsheet">${g.map(front).join('')}</div>`;
+// backs: columns swapped so they line up when printed on both sides (flip on long edge)
+let b='';for(let j=0;j<g.length;j+=2)b+=(g[j+1]?back(g[j+1]):'<div></div>')+back(g[j]);
+h+=`<div class="idsheet">${b}</div>`}
+return h}
+async function idCards(c,pick,note){
+const bar=barHtml(c.name,'School Admin'),head=`<button class="l" id="bk">← Back</button><h1>Student ID cards</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=()=>adminHome(c)};
+const so=await secOptions(c);
+if(so.error)return out(`<div class="err">${esc(friendly(so.error))}</div>`);
+if(!so.data.length)return out('<div class="warn">Set up classes and class arms first.</div>');
+const sel=pick||so.data[0].id,now=new Date(),end=(now.getMonth()>=8?now.getFullYear()+1:now.getFullYear())+'-08-31';
+out(`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div><div class="card"><label for="sa" style="margin-top:0">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.label)}</option>`).join('')}</select><label for="ex">New cards valid until</label><input type="date" id="ex" value="${end}"><button class="b" id="go">Show ID cards</button><p class="muted">Cards already issued keep their date.</p></div>`);
+$('go').onclick=async()=>{busy($('go'),true,'Show ID cards');
+try{const r=await db.rpc('issue_id_cards',{p_section:$('sa').value,p_expires:$('ex').value});if(r.error)throw r.error;
+const cards=r.data||[];if(!cards.length)throw new Error('There are no enrolled students in this class arm.');
+const s=await db.from('schools').select('name,address,phone').eq('id',c.sid).single();if(s.error)throw s.error;
+const[br,ph]=await loadArt(c.sid,cards.map(x=>x.student_id));
+idShow(c,$('sa').value,s.data,br,cards,ph)}
+catch(e){busy($('go'),false,'Show ID cards');msg('m',friendly(e))}}}
+function idShow(c,sec,sc,br,cards,ph){
+view(`<div class="noprint"><button class="l" id="bk">← ID cards</button><h1>${esc(cards[0].class)}</h1><p class="muted">${cards.length} card(s), ${cards.filter(x=>!ph[x.student_id]).length} without photo. Print on both sides (flip on long edge) at 100% scale.</p><div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button><details class="card"><summary>Cancel a lost card</summary><select id="lc">${cards.map(x=>`<option value="${x.card_id}">${esc(x.full_name)} (${esc(x.admission_no)})</option>`).join('')}</select><button class="b" id="rv">Cancel this card</button></details></div><div class="rcpage-id">${idSheets(sc,br,cards,ph)}</div>`,barHtml(c.name,'School Admin'));wireOut();
+$('bk').onclick=()=>idCards(c,sec);
+$('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}};
+$('rv').onclick=async()=>{if(!confirm('Cancel this card? A new one will be issued next time.'))return;const r=await db.rpc('revoke_id_card',{p_card:$('lc').value});if(r.error)return msg('m',friendly(r.error));idCards(c,sec,'Card cancelled. Tap Show ID cards to issue a new one.')}}
 
 // ===== Photos and school identity (private bucket, signed URLs) =====
 const BUCKET='school-files',DATC=new Map();
