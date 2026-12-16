@@ -248,9 +248,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gsg','My signature','Draw or upload your signature')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -578,8 +578,10 @@ ${!off&&T&&list.length?'<button class="s" id="dl" style="width:100%;margin-botto
 ${pc?`<button class="s" id="sn" style="width:100%;margin-bottom:8px">${pc} score row${pc>1?'s':''} waiting to sync · Sync now</button>`:''}
 ${myArms.length?`<button class="menu" id="gm"><span><b>Attendance and comments</b><small>You are class teacher of ${esc(myArms.map(x=>(x.classes?x.classes.name:'')+' '+x.name).join(', '))}</small></span><span class="go">Open</span></button>`:''}
 ${myArms.length&&!off?menu('gp','Student photos','Take passport photos for your class arm'):''}
+${menu('gsg','My signature','Draw or upload your signature')}
 <div class="card"><p class="muted" style="margin:0">Scores are saved on this phone first, then sent to the school. Submitting for review needs the internet. Logging out deletes the copy on this phone.</p></div>`,bar);wireOut();
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>teacherSheet(c,T,list[+b.dataset.i],lbl(list[+b.dataset.i])));
+$('gsg').onclick=()=>mySig(c,()=>teacherHome(c));
 if($('gm'))$('gm').onclick=()=>remarks(c);if($('gp'))$('gp').onclick=()=>photos(c,'teacher');
 if(NAV&&myArms.length){NAV.more=[{k:'remarks',t:'remarks',go:()=>remarks(c)},{k:'photos',t:'photos',go:()=>photos(c,'teacher')}];renderShell()}
 if($('dl'))$('dl').onclick=async()=>{busy($('dl'),true,'Save all my classes for offline use');let ok=0,bad=0;for(const a of list){const f=await fetchSnapshot(c,T,a,lbl(a));if(f.error)bad++;else{await idbSet(`sheet:${T.id}:${a.section_id}:${a.subject_id}`,f.snap);ok++}}
@@ -664,9 +666,11 @@ view(`<h1>Review results</h1><p class="muted" style="margin:0 0 8px">${esc(g.ter
 <div class="card"><b>${cnt('review')}</b> to review · <b>${cnt('returned')}</b> returned · <b>${cnt('approved')}</b> approved · <b>${cnt('published')}</b> published · <b>${cnt('none')}</b> not submitted</div>
 <div class="chips" style="margin-bottom:8px">${Object.entries(GRP).map(([k,v])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}" style="flex:none;padding:0 12px;height:40px">${v[0]}</button>`).join('')}</div>
 ${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status];return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b>${esc(r.label)}</b><small>${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?'Not started':p[0]}</span></button>`}).join(''):'<p class="muted">Nothing here.</p>'}
+${c.role==='School Admin'?'':menu('gsg','My signature','Draw or upload your signature')}
 <button class="menu" id="grc"><span><b>Report cards</b><small>Print or save report cards for a class</small></span><span class="go">Open</span></button>
 <button class="menu" id="grm"><span><b>Attendance and comments</b><small>Head or principal’s comment, days present</small></span><span class="go">Open</span></button>
 <div class="card"><p class="muted" style="margin:0">Only teacher assignments appear here. Assign teachers first (School Admin → Assign teachers).</p></div>`,bar);wireOut();
+if($('gsg'))$('gsg').onclick=()=>mySig(c,()=>examHome(c));
 $('grc').onclick=()=>reportCards(c);$('grm').onclick=()=>remarks(c);
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>examHome(c,b.dataset.f));
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>examSheet(c,g.term,rows[+b.dataset.i],filter))}
@@ -785,7 +789,7 @@ return`<div class="rcpage" style="border:3px solid ${th.o};padding:4px"><div cla
 ${sm?`<div class="rcsum" style="background:${th.alt};color:${th.ac}">Total score: ${sm.total} &nbsp;·&nbsp; Average: ${sm.average}% &nbsp;·&nbsp; Position: ${ordn(sm.position)} of ${sm.size}</div>`:''}
 <div class="rclow"><div class="rcl"><div class="rcg"><div class="k">Days school opened</div><div>${esc(od)}&nbsp;</div><div class="k">Days present</div><div>${esc(dp)}&nbsp;</div><div class="k">Days absent</div><div>${esc(ab)}&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div></div>
 <div class="rcbox"><b>Class teacher’s comment:</b> ${esc(st.class_comment||'')}</div><div class="rcbox"><b>Head teacher / Principal’s comment:</b> ${esc(st.head_comment||'')}</div>
-<div class="rcsig"><div>Class teacher’s signature</div><div>Principal / Head’s signature</div></div></div>
+<div class="rcsig" style="margin-top:30px"><div>${sigImg(o.sig&&o.sig.teacher)}Class teacher’s signature</div><div>${sigImg(o.sig&&o.sig.head)}Principal / Head’s signature</div></div></div>
 <div class="rckey"><h4>GRADING KEY</h4>${key}</div></div>
 <div style="text-align:center;color:#64748B;font-size:9px;margin-top:8px">Generated with EduSchool Management</div></div></div>`}
 
@@ -806,13 +810,15 @@ if(r.error)return msg('m',r.error.message&&/does not exist/i.test(r.error.messag
 const d=r.data,S=d.students||[];if(!S.length)return msg('m','No published results for this class yet. Publish the score sheets first.');
 const bn=await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',c.sid),bands=bn.data||[];
 const[brand,ph]=await loadArt(c.sid,S.map(x=>x.id));
-const pages=S.map(stu=>reportCardHtml({school:d.school,cls:d.class,term:d.term,components:d.components,bands,brand,photo:ph[stu.id]||'',stu}));
+const sig=await loadSigs($('sa').value);
+const pages=S.map(stu=>reportCardHtml({sig,school:d.school,cls:d.class,term:d.term,components:d.components,bands,brand,photo:ph[stu.id]||'',stu}));
 showCards(c,bar,'Report cards',d.class+' report cards',pages,()=>reportCards(c))}}
 
 async function parentReport(c,ch,t){
 const bar=barHtml('EduSchool','Parent'),bn=ch.school_id?await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',ch.school_id):{data:[]},bands=bn.data||[];
 const[brand,ph]=ch.school_id?await loadArt(ch.school_id,[ch.id]):[{},{}];
-showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,brand,photo:ph[ch.id]||'',stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary,days_present:t.days_present,class_comment:t.class_comment,head_comment:t.head_comment}})],()=>parentChild(c,ch))}
+const sig=await loadSigs(null,ch.id);
+showCards(c,bar,'Results','Report card',[reportCardHtml({sig,school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,brand,photo:ph[ch.id]||'',stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary,days_present:t.days_present,class_comment:t.class_comment,head_comment:t.head_comment}})],()=>parentChild(c,ch))}
 
 
 function ctCard(so,tr,cts,tn){const nm={};(cts&&cts.data||[]).forEach(x=>{const t=tr.data.find(y=>y.user_id===x.class_teacher_id);if(t)nm[x.id]=tn(t)});
@@ -864,7 +870,7 @@ function idSheets(sc,br,cards,ph){
 const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
 const head=sub=>`<div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">${esc(sub)}</span></div></div>`;
 const front=x=>`<div class="idc">${head('STUDENT IDENTITY CARD')}<div class="idb">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div><b style="font-size:10pt">${esc(x.full_name)}</b><br>Adm. No: <b>${esc(x.admission_no)}</b><br>Class: <b>${esc(x.class)}</b><br>Gender: ${esc(x.gender||'–')}<br>Valid until: <b>${idDate(x.expires_on)}</b></div></div></div>`;
-const back=x=>`<div class="idc">${head(br.motto||'')}<div class="idb"><img class="idq" src="${idQr(x.token)}" alt="QR"><div style="display:flex;flex-direction:column;flex:1">This card is the property of the school. If found, please return it to:<br><b>${esc(sc.address||sc.name||'')}</b><br>${esc(sc.phone||'')}<div style="margin-top:auto;border-top:.3mm solid #0F172A;text-align:center">Head’s signature</div></div></div></div>`;
+const back=x=>`<div class="idc">${head(br.motto||'')}<div class="idb"><img class="idq" src="${idQr(x.token)}" alt="QR"><div style="display:flex;flex-direction:column;flex:1">This card is the property of the school. If found, please return it to:<br><b>${esc(sc.address||sc.name||'')}</b><br>${esc(sc.phone||'')}<div style="margin-top:auto;border-top:.3mm solid #0F172A;text-align:center">${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:7mm;max-width:100%;margin:-7.5mm auto 0">`:''}Head’s signature</div></div></div></div>`;
 let h='';for(let i=0;i<cards.length;i+=8){const g=cards.slice(i,i+8);
 h+=`<div class="idsheet">${g.map(front).join('')}</div>`;
 // backs: columns swapped so they line up when printed on both sides (flip on long edge)
@@ -882,7 +888,7 @@ $('go').onclick=async()=>{busy($('go'),true,'Show ID cards');
 try{const r=await db.rpc('issue_id_cards',{p_section:$('sa').value,p_expires:$('ex').value});if(r.error)throw r.error;
 const cards=r.data||[];if(!cards.length)throw new Error('There are no enrolled students in this class arm.');
 const s=await db.from('schools').select('name,address,phone').eq('id',c.sid).single();if(s.error)throw s.error;
-const[br,ph]=await loadArt(c.sid,cards.map(x=>x.student_id));
+const[br,ph]=await loadArt(c.sid,cards.map(x=>x.student_id));br.headSig=(await loadSigs($('sa').value)).head;
 idShow(c,$('sa').value,s.data,br,cards,ph)}
 catch(e){busy($('go'),false,'Show ID cards');msg('m',friendly(e))}}}
 function idShow(c,sec,sc,br,cards,ph){
@@ -890,6 +896,26 @@ view(`<div class="noprint"><button class="l" id="bk">← ID cards</button><h1>${
 $('bk').onclick=()=>idCards(c,sec);
 $('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}};
 $('rv').onclick=async()=>{if(!confirm('Cancel this card? A new one will be issued next time.'))return;const r=await db.rpc('revoke_id_card',{p_card:$('lc').value});if(r.error)return msg('m',friendly(r.error));idCards(c,sec,'Card cancelled. Tap Show ID cards to issue a new one.')}}
+
+// ===== Signatures =====
+const sigImg=u=>u?`<img src="${u}" alt="" style="display:block;height:28px;max-width:100%;margin:-32px auto 4px">`:'';
+async function loadSigs(sec,stu){try{const r=await db.rpc('report_signatures',{p_section:sec,p_student:stu||null});return r.data||{}}catch(e){return{}}}
+async function mySig(c,back,note){
+const bar=barHtml(c.name,c.role||'Staff'),cur=await db.rpc('my_signature',{p_school:c.sid});
+view(`<button class="l" id="bk">← Back</button><h1>My signature</h1>${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div>${cur.data?`<div class="card">Saved signature<br><img src="${cur.data}" alt="" style="max-width:100%;background:#fff"><button class="b" id="del">Remove</button></div>`:''}<div class="card"><p class="muted">Sign with your finger in the box, or upload a photo of your signature on white paper. It will appear on your school’s printed documents.</p><canvas id="cv" width="500" height="160" style="width:100%;background:#fff;border:2px dashed #94A3B8;border-radius:8px;touch-action:none"></canvas><button class="b" id="up">Upload a photo</button><button class="b" id="cl">Clear</button><button class="b" id="sv">Save signature</button></div>`,bar);wireOut();
+const cv=$('cv'),x=cv.getContext('2d');let ink=false,down=false;x.lineWidth=4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0B1F4B';
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*500/r.width,(e.clientY-r.top)*160/r.height]};
+cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};
+cv.onpointermove=e=>{if(down){x.lineTo(...at(e));x.stroke();ink=true}};
+cv.onpointerup=cv.onpointercancel=()=>{down=false};
+$('bk').onclick=back;$('cl').onclick=()=>{x.clearRect(0,0,500,160);ink=false};
+$('up').onclick=async()=>{const f=await pickFile();if(!f)return;
+try{const im=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(500/im.width,160/im.height);x.clearRect(0,0,500,160);x.drawImage(im,(500-im.width*k)/2,(160-im.height*k)/2,im.width*k,im.height*k);
+const d=x.getImageData(0,0,500,160),p=d.data;for(let i=0;i<p.length;i+=4)if(p[i]*.3+p[i+1]*.59+p[i+2]*.11>140)p[i+3]=0;x.putImageData(d,0,0);ink=true}
+catch(e){msg('m','This file is not a picture.')}};
+const save=async(img,n)=>{const r=await db.rpc('save_my_signature',{p_school:c.sid,p_image:img});if(r.error)return msg('m',friendly(r.error));mySig(c,back,n)};
+$('sv').onclick=()=>ink?save(cv.toDataURL('image/png'),'Signature saved.'):msg('m','Sign in the box or upload a photo first.');
+if($('del'))$('del').onclick=()=>{if(confirm('Remove your signature?'))save(null,'Signature removed.')}}
 
 // ===== Photos and school identity (private bucket, signed URLs) =====
 const BUCKET='school-files',DATC=new Map();
