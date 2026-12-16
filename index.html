@@ -250,9 +250,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gex','Exam cards','Exam numbers and instructions')}${menu('gsg','My signature','Draw or upload your signature')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gid','Student ID cards','Issue and print ID cards for a class arm')}${menu('gex','Exam cards','Exam numbers and instructions')}${menu('gsg','My signature','Draw or upload your signature')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}${menu('gxp','Export data','Download students, scores and a full backup')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c)}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -910,6 +910,45 @@ const card=x=>`<div class="idc"><div class="idh" style="background:${col}">${br.
 <b style="padding:0 3mm">Subjects</b><ol class="exs">${d.subjects.map(n=>`<li>${esc(n)}</li>`).join('')}</ol><b style="padding:1mm 3mm 0">Instructions</b><div class="exi">${esc(d.instructions||EXINS)}</div>
 <div class="exg"><div>Student’s signature</div><div>${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:8mm;max-width:100%;margin:-8.5mm auto 0">`:''}Principal / Head</div></div></div>`;
 let h='';for(let i=0;i<d.cards.length;i+=4)h+=`<div class="idsheet exsheet">${d.cards.slice(i,i+4).map(card).join('')}</div>`;return h}
+// ---- D: DATA EXPORT (reads only; nothing is changed in the database) ----
+const csvCell=v=>{let s=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function saveFile(name,text,type){const b=new Blob([text],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function fetchAll(mk){const out=[];for(let from=0;;from+=1000){const r=await mk().range(from,from+999);if(r.error)return{error:r.error};out.push(...r.data);if(r.data.length<1000)break}return{data:out}}
+async function exportData(c){
+const bar=barHtml(c.name,'School Admin'),head=`<button class="l" id="bk">← Back</button><h1>Export data</h1>`;
+const tm=await db.from('terms').select('id,name,academic_sessions(name)').eq('school_id',c.sid).order('name');
+if(tm.error){view(head+`<div class="err">${esc(friendly(tm.error))}</div>`,bar);wireOut();$('bk').onclick=()=>adminHome(c);return}
+view(head+`<div id="m" class="err" hidden role="alert"></div><div id="ok" class="ok" hidden></div>
+<div class="warn">These files hold private student data. Keep them on your phone only. Never upload them to GitHub.</div>
+<div class="card"><h2>Students</h2><p class="muted">All students: admission no., name, gender, date of birth, class, status.</p><button class="b" id="x1">Download students (CSV)</button></div>
+<div class="card"><h2>Scores</h2><label for="xt">Term</label><select id="xt">${tm.data.map(t=>`<option value="${t.id}">${esc((t.academic_sessions?t.academic_sessions.name+' · ':'')+t.name)}</option>`).join('')}</select><button class="b" id="x2" style="margin-top:10px">Download scores (CSV)</button></div>
+<div class="card"><h2>Full backup</h2><p class="muted">Students, classes, subjects, terms and all scores in one file (JSON). Photos and signatures are not included.</p><button class="b" id="x3">Download full backup (JSON)</button></div>`,bar);
+wireOut();$('bk').onclick=()=>adminHome(c);
+const done=t=>{msg('m','');const e=$('ok');e.textContent=t;e.hidden=false},fail=e=>{$('ok').hidden=true;msg('m',friendly(e))},day=new Date().toISOString().slice(0,10);
+const secs=async()=>{const r=await db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid);return r.error?r:{data:Object.fromEntries(r.data.map(x=>[x.id,(x.classes?x.classes.name+' ':'')+x.name]))}};
+$('x1').onclick=async()=>{const[s,k]=await Promise.all([fetchAll(()=>db.from('students').select('admission_no,full_name,gender,date_of_birth,status,section_id').eq('school_id',c.sid).order('full_name')),secs()]);
+const e=[s,k].find(x=>x.error);if(e)return fail(e.error);
+saveFile(`students-${day}.csv`,toCsv([['Admission no','Name','Gender','Date of birth','Class','Status'],...s.data.map(x=>[x.admission_no,x.full_name,x.gender,x.date_of_birth,k.data[x.section_id]||'',x.status])]),'text/csv');done(`Saved ${s.data.length} students. Check your Downloads folder.`)};
+const scores=async term=>{const[sh,cm,sj,k]=await Promise.all([fetchAll(()=>db.from('score_sheets').select('id,section_id,subject_id,status').eq('school_id',c.sid).eq('term_id',term)),
+db.from('assessment_components').select('key,name,max_score').eq('school_id',c.sid).order('sort'),db.from('subjects').select('id,name').eq('school_id',c.sid),secs()]);
+const e=[sh,cm,sj,k].find(x=>x.error);if(e)return{error:e.error};
+const ids=sh.data.map(x=>x.id),en=[];for(let i=0;i<ids.length;i+=40){const r=await fetchAll(()=>db.from('score_entries').select('sheet_id,student_id,marks').in('sheet_id',ids.slice(i,i+40)));if(r.error)return{error:r.error};en.push(...r.data)}
+const st=await fetchAll(()=>db.from('students').select('id,admission_no,full_name').eq('school_id',c.sid));if(st.error)return{error:st.error};
+return{sh:sh.data,cm:cm.data,sj:sj.data,secs:k.data,en,st:st.data}};
+$('x2').onclick=async()=>{const r=await scores($('xt').value);if(r.error)return fail(r.error);
+const S=Object.fromEntries(r.st.map(x=>[x.id,x])),H=Object.fromEntries(r.sh.map(x=>[x.id,x])),J=Object.fromEntries(r.sj.map(x=>[x.id,x.name]));
+const rows=r.en.map(e=>{const h=H[e.sheet_id],s=S[e.student_id]||{},m=e.marks||{};const tot=r.cm.reduce((a,x)=>a+(m[x.key]===''||m[x.key]==null||isNaN(+m[x.key])?0:+m[x.key]),0);
+return[r.secs[h.section_id]||'',J[h.subject_id]||'',s.admission_no||'',s.full_name||'',...r.cm.map(x=>m[x.key]??''),tot,h.status]}).sort((a,b)=>(a[0]+a[1]+a[3]).localeCompare(b[0]+b[1]+b[3]));
+saveFile(`scores-${day}.csv`,toCsv([['Class','Subject','Admission no','Name',...r.cm.map(x=>x.name+' (/'+x.max_score+')'),'Total','Sheet status'],...rows]),'text/csv');done(`Saved ${rows.length} score rows. Check your Downloads folder.`)};
+$('x3').onclick=async()=>{const[st,k,sc,tr,ss]=await Promise.all([fetchAll(()=>db.from('students').select('*').eq('school_id',c.sid)),db.from('sections').select('*').eq('school_id',c.sid),
+db.from('subjects').select('*').eq('school_id',c.sid),db.from('terms').select('*').eq('school_id',c.sid),db.from('assessment_components').select('*').eq('school_id',c.sid)]);
+const e=[st,k,sc,tr,ss].find(x=>x.error);if(e)return fail(e.error);
+const sh=await fetchAll(()=>db.from('score_sheets').select('*').eq('school_id',c.sid));if(sh.error)return fail(sh.error);
+const ids=sh.data.map(x=>x.id),en=[];for(let i=0;i<ids.length;i+=40){const r=await fetchAll(()=>db.from('score_entries').select('*').in('sheet_id',ids.slice(i,i+40)));if(r.error)return fail(r.error);en.push(...r.data)}
+const bk={app:'EduSchool',exported_at:new Date().toISOString(),school_id:c.sid,students:st.data,sections:k.data,subjects:sc.data,terms:tr.data,components:ss.data,score_sheets:sh.data,score_entries:en};
+saveFile(`eduschool-backup-${day}.json`,JSON.stringify(bk),'application/json');done(`Saved backup: ${st.data.length} students, ${en.length} score rows.`)}}
+
 async function examCards(c,back,pick,note){
 const bar=barHtml(c.name,c.role||'School Admin'),admin=!c.role||c.role==='School Admin',head=`<button class="l" id="bk">← Back</button><h1>Exam cards</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=back};
 const[so,g,s]=await Promise.all([secOptions(c),getTerm(c.sid),db.from('schools').select('name,address,phone,settings').eq('id',c.sid).single()]);
