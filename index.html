@@ -230,17 +230,23 @@ if(!x.data||!x.data.ok)return msg('im',(x.data&&x.data.error)||'This code did no
 function schoolForm(name){
 view(`<button class="l" id="bk">← ${XL('Back','Koma baya')}</button><h1>${XL('Register your school','Yi rajistar makarantarka')}</h1>
 <div class="card"><p class="muted" style="margin:0">${XL('You will become the School Admin. The platform owner approves new schools, so you may need to wait.','Za ka zama shugaban makaranta (School Admin). Mai app yana amincewa da sabbin makarantu, don haka ana iya jira kaɗan.')}</p>
-<label for="sn">${XL('School name','Sunan makaranta')}</label><input id="sn">
+<p id="pg" class="muted"></p><div class="wz"><h2 class="shd"><span class="num">1</span>${XL('Your school','Makarantarka')}</h2><label for="sn">${XL('School name','Sunan makaranta')}</label><input id="sn">
 <label for="so">${XL('Type of school','Nau’in makaranta')}</label><select id="so"><option value="private">${XL('Private school','Makarantar masu zaman kansu')}</option><option value="public">${XL('Public (government) school','Makarantar gwamnati')}</option></select>
-<label for="sty">${XL('What does your school run?','Waɗanne matakai makarantarka take da su?')}</label><select id="sty"><option value="nps">${XL('Nursery and Primary only','Nursery da Primary kawai')}</option><option value="all">${XL('Nursery, Primary and Secondary','Nursery, Primary da Secondary')}</option><option value="sec">${XL('Secondary only (Junior and Senior)','Secondary kawai (Junior da Senior)')}</option><option value="custom">${XL('Other (choose levels)','Wani (zaɓi matakai)')}</option></select>
+<button class="b nx">${XL('Next','Gaba')}</button></div><div class="wz" hidden><h2 class="shd"><span class="num">2</span>${XL('Classes you run','Matakan karatu')}</h2><label for="sty">${XL('What does your school run?','Waɗanne matakai makarantarka take da su?')}</label><select id="sty"><option value="nps">${XL('Nursery and Primary only','Nursery da Primary kawai')}</option><option value="all">${XL('Nursery, Primary and Secondary','Nursery, Primary da Secondary')}</option><option value="sec">${XL('Secondary only (Junior and Senior)','Secondary kawai (Junior da Senior)')}</option><option value="custom">${XL('Other (choose levels)','Wani (zaɓi matakai)')}</option></select>
 <div id="cu" hidden><fieldset><legend>${XL('Levels','Matakai')}</legend>${[['nursery','Nursery'],['primary','Primary'],['jss','Junior Secondary'],['sss','Senior Secondary']].map(l=>`<label class="chk"><input type="checkbox" class="lv" value="${l[0]}"> ${l[1]}</label>`).join('')}</fieldset></div>
-<label for="sa">${XL('Address','Adireshi')}</label><input id="sa"><label for="sp">${XL('School phone','Wayar makaranta')}</label><input id="sp" inputmode="tel"><label for="se">${XL('School email (optional)','Email na makaranta (ba tilas ba)')}</label><input id="se" type="email">
-<div id="m" class="err" hidden role="alert"></div><button class="b" id="go">${XL('Register school','Yi rajistar makaranta')}</button></div>`,barHtml('EduSchool','Account'));wireOut();
+<button class="b nx">${XL('Next','Gaba')}</button><button class="s pv" style="width:100%;margin-top:8px">${XL('Previous step','Matakin baya')}</button></div><div class="wz" hidden><h2 class="shd"><span class="num">3</span>${XL('Contact and confirm','Adireshi ka tabbatar')}</h2><label for="sa">${XL('Address','Adireshi')}</label><input id="sa"><label for="sp">${XL('School phone','Wayar makaranta')}</label><input id="sp" inputmode="tel"><label for="se">${XL('School email (optional)','Email na makaranta (ba tilas ba)')}</label><input id="se" type="email">
+<div class="ok" id="rv"></div><button class="b" id="go">${XL('Register school','Yi rajistar makaranta')}</button><button class="s pv" style="width:100%;margin-top:8px">${XL('Previous step','Matakin baya')}</button></div><div id="m" class="err" hidden role="alert"></div></div>`,barHtml('EduSchool','Account'));wireOut();
 $('bk').onclick=()=>noSchool(name);
 $('sty').onchange=()=>{$('cu').hidden=$('sty').value!=='custom'};
-$('go').onclick=async()=>{const n=$('sn').value.trim();if(!n)return msg('m',XL('Enter the school name.','Ka rubuta sunan makaranta.'));
 const P={nps:['nursery','primary'],all:['nursery','primary','jss','sss'],sec:['jss','sss']};
-const lv=$('sty').value==='custom'?[...document.querySelectorAll('.lv')].filter(x=>x.checked).map(x=>x.value):P[$('sty').value];
+const levels=()=>$('sty').value==='custom'?[...document.querySelectorAll('.lv')].filter(x=>x.checked).map(x=>x.value):P[$('sty').value];
+let at=0;const W=[...document.querySelectorAll('.wz')],opt=id=>$(id).options[$(id).selectedIndex].text;
+const show=k=>{at=k;W.forEach((w,i)=>w.hidden=i!==k);msg('m','');$('pg').textContent=XL('Step','Mataki')+' '+(k+1)+' / 3';
+if(k===2)$('rv').textContent=$('sn').value.trim()+' · '+opt('so')+' · '+($('sty').value==='custom'?levels().map(x=>LVN[x]).join(', '):opt('sty'))};
+document.querySelectorAll('.nx').forEach(b=>b.onclick=()=>{if(at===0&&!$('sn').value.trim())return msg('m',XL('Enter the school name.','Ka rubuta sunan makaranta.'));if(at===1&&!levels().length)return msg('m',XL('Tick at least one level.','Zaɓi aƙalla mataki ɗaya.'));show(at+1)});
+document.querySelectorAll('.pv').forEach(b=>b.onclick=()=>show(at-1));show(0);
+$('go').onclick=async()=>{const n=$('sn').value.trim();if(!n)return msg('m',XL('Enter the school name.','Ka rubuta sunan makaranta.'));
+const lv=levels();
 if(!lv.length)return msg('m',XL('Tick at least one level.','Zaɓi aƙalla mataki ɗaya.'));const t=XL('Register school','Yi rajistar makaranta');busy($('go'),true,t);
 const{error}=await db.rpc('register_school',{p_name:n,p_ownership:$('so').value,p_levels:lv,p_address:$('sa').value.trim()||null,p_phone:$('sp').value.trim()||null,p_email:$('se').value.trim()||null});
 busy($('go'),false,t);if(error)return msg('m',friendly(error));home()}}
