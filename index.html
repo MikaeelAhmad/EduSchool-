@@ -282,11 +282,20 @@ const ic=k=>`<i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></i>`;
 const tile=(id,k,en,ha)=>`<button class="tile" id="${id}">${ic(k)}<span>${LANG==='ha'?ha:en}</span></button>`;
 async function adminHome(c){
 const[cl,su,st]=await Promise.all(['classes','subjects','students'].map(t=>count(t,c.sid))),H=LANG==='ha',g=(en,ha)=>`<div class="gh">${H?ha:en}</div>`;
+const[ses,sec,tch,asg,noCt]=await Promise.all([db.from('academic_sessions').select('id',{count:'exact',head:true}).eq('school_id',c.sid),count('sections',c.sid),
+db.from('school_members').select('id',{count:'exact',head:true}).eq('school_id',c.sid).eq('role','teacher').eq('active',true),count('teacher_assignments',c.sid),
+db.from('sections').select('id',{count:'exact',head:true}).eq('school_id',c.sid).is('class_teacher_id',null)]);
+const STEPS=[['gs',ses.count>0&&cl>0&&sec>0&&su>0,'Set up session, classes and subjects','Saita session, ajujuwa da darussa'],['gt',(tch.count||0)>0,'Invite your teachers','Gayyaci malamanka'],['gk',asg>0,'Give teachers their classes','Ba malamai ajujuwansu'],
+['gk',sec>0&&(noCt.count||0)===0,'Choose a class teacher for every class','Zaɓi class teacher na kowane aji'],['ge',st>0,'Add your students','Ƙara ɗalibanka']],
+doneN=STEPS.filter(x=>x[1]).length,nextS=STEPS.find(x=>!x[1]);
+const chk=nextS?`<div class="card" style="border-color:#C9A227"><b>${H?'Matakan farawa':'Getting started'}: ${doneN}/${STEPS.length}</b>${STEPS.map(x=>`<button class="menu" data-step="${x[0]}" style="min-height:48px;margin:8px 0 0;padding:8px 12px"><span>${x[1]?'✓':'○'} ${H?x[3]:x[2]}</span><span class="go">${x[1]?'':(H?'Buɗe':'Open')}</span></button>`).join('')}</div>`:'';
 view(`<h1 style="margin-bottom:2px">${H?'Shafin Shugaba':'School Admin'}</h1><p class="muted" style="margin:0 0 6px">${esc(c.uname)} · ${esc(c.name)}<br><b>${st}</b> ${H?'ɗalibai':'students'} · <b>${cl}</b> ${H?'ajujuwa':'classes'} · <b>${su}</b> ${H?'darussa':'subjects'}</p>
+${chk}
 ${g('Daily work','Aikin yau da kullum')}<div class="tgrid">${tile('gc','rc','Report cards','Katin sakamako')}${tile('gr','rv','Review results','Duba sakamako')}${tile('gm','at','Attendance and comments','Halarta da sharhi')}${tile('gex','ex','Exam cards','Katin jarrabawa')}</div>
 ${g('Students','Ɗalibai')}<div class="tgrid">${tile('ge','ad','Add students','Ƙara ɗalibai')}${tile('gl','st','Students','Ɗalibai')}${tile('gp','ph','Student photos','Hotunan ɗalibai')}${tile('gid','id','ID cards','Katin ɗalibi')}</div>
 ${g('School','Makaranta')}<div class="tgrid">${tile('gs','se','Set up school','Saita makaranta')}${tile('gt','sf','Staff','Ma’aikata')}${tile('gk','as','Assign teachers','Ba malamai aji')}${tile('gq','pr','Parent requests','Buƙatun iyaye')}${tile('gb','bd','School identity','Alamar makaranta')}${tile('gsg','sg','My signature','Sa hannuna')}${tile('gxp','xp','Export data','Fitar da bayanai')}</div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c)}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c);
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>$(b.dataset.step).click())}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
