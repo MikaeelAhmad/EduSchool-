@@ -701,7 +701,8 @@ calc()}
 async function getTerm(sid){const r=await db.from('terms').select('id,name,closed,academic_sessions(name,is_current)').eq('school_id',sid).eq('closed',false);
 if(r.error)return{error:r.error};const t=(r.data||[]).filter(x=>x.academic_sessions&&x.academic_sessions.is_current).sort((a,b)=>a.name.localeCompare(b.name))[0];return{term:t||null}}
 const GRP={all:['All',()=>true],review:['To review',r=>['submitted','under_review'].includes(r.status)],returned:['Returned',r=>r.status==='returned'],approved:['Approved',r=>r.status==='approved'],published:['Published',r=>r.status==='published'],none:['Not submitted',r=>['none','draft'].includes(r.status)]};
-async function examHome(c,filter,note){filter=filter||'all';
+const GRPH={all:'Duka',review:'Don dubawa',returned:'An mayar',approved:'An amince',published:'An wallafa',none:'Ba a aika ba'},grpN=k=>LANG==='ha'?GRPH[k]:GRP[k][0];
+async function examHome(c,filter,note){const X=(en,ha)=>LANG==='ha'?ha:en;
 const bar=barHtml(c.name,c.role||'Review');c.role=c.role||'Examination Officer';const g=await getTerm(c.sid);
 if(g.error)return view(`<div class="err">${esc(g.error.message)}</div>`,bar);
 if(!g.term){view(`<h1>Review results</h1><div class="warn">No current term yet. The School Admin must set up the session and terms.</div>`,bar);wireOut();return}
@@ -710,16 +711,17 @@ db.from('teacher_assignments').select('section_id,subject_id,profiles(full_name)
 const bad=[sh,as].find(x=>x.error);if(bad)return view(`<div class="err">Could not load: ${esc(bad.error.message)}</div>`,bar);
 const rows=(as.data||[]).map(a=>{const s=(sh.data||[]).find(x=>x.section_id===a.section_id&&x.subject_id===a.subject_id);
 return{a,s,status:s?s.status:'none',label:(a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'Class')+' · '+(a.subjects?a.subjects.name:'Subject'),teacher:(a.profiles&&a.profiles.full_name)||'Teacher'}}).sort((x,y)=>x.label.localeCompare(y.label));
-const cnt=k=>rows.filter(GRP[k][1]).length,list=rows.filter(GRP[filter][1]);
-view(`<h1>Review results</h1><p class="muted" style="margin:0 0 8px">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)}</p>${note?`<div class="ok">${esc(note)}</div>`:''}
-<div class="card"><b>${cnt('review')}</b> to review · <b>${cnt('returned')}</b> returned · <b>${cnt('approved')}</b> approved · <b>${cnt('published')}</b> published · <b>${cnt('none')}</b> not submitted</div>
-<div class="chips" style="margin-bottom:8px">${Object.entries(GRP).map(([k,v])=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}" style="flex:none;padding:0 12px;height:40px">${v[0]}</button>`).join('')}</div>
-${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status];return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b>${esc(r.label)}</b><small>${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?'Not started':p[0]}</span></button>`}).join(''):'<p class="muted">Nothing here.</p>'}
-${c.role==='School Admin'?'':menu('gsg','My signature','Draw or upload your signature')}
-${c.role==='Examination Officer'?menu('gex','Exam cards','Exam numbers and instructions'):''}
-<button class="menu" id="grc"><span><b>Report cards</b><small>Print or save report cards for a class</small></span><span class="go">Open</span></button>
-<button class="menu" id="grm"><span><b>Attendance and comments</b><small>Head or principal’s comment, days present</small></span><span class="go">Open</span></button>
-<div class="card"><p class="muted" style="margin:0">Only teacher assignments appear here. Assign teachers first (School Admin → Assign teachers).</p></div>`,bar);wireOut();
+const cnt=k=>rows.filter(GRP[k][1]).length;if(!filter)filter=cnt('review')>0?'review':'all';const list=rows.filter(GRP[filter][1]);
+const stat=(k,col)=>`<button class="tab" data-f="${k}" aria-pressed="${filter===k}" style="flex:1 1 30%;min-height:64px;padding:6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px;color:${col}">${cnt(k)}</b><span style="font-size:13px">${grpN(k)}</span></button>`;
+view(`<h1>${X('Review results','Duba sakamako')}</h1><p class="muted" style="margin:0 0 8px">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)}</p>${note?`<div class="ok">${esc(note)}</div>`:''}
+<div class="chips" style="margin-bottom:8px;gap:8px">${stat('review','#A17F1A')}${stat('returned','#B91C1C')}${stat('approved','#15803D')}${stat('published','#1D3D85')}${stat('none','#475569')}${stat('all','#0B1F4B')}</div>
+${list.length?list.map(r=>{const p=SHEET_ST[r.status==='none'?'draft':r.status],pl={draft:'Ba a aika ba',submitted:'An aika',under_review:'Ana dubawa',returned:'An mayar',approved:'An amince',published:'An wallafa'}[r.status==='none'?'draft':r.status],sub=r.a.subjects?r.a.subjects.name:'Subject',cl=r.a.sections&&r.a.sections.classes?r.a.sections.classes.name+' '+r.a.sections.name:'Class';
+return`<button class="menu" data-i="${rows.indexOf(r)}"><span><b style="font-size:17px">${esc(sub)}</b><small>${esc(cl)} · ${esc(r.teacher)}</small></span><span class="pill ${p[1]}">${r.status==='none'?X('Not started','Ba a fara ba'):X(p[0],pl)}</span></button>`}).join(''):`<p class="muted">${rows.length?X('Nothing here.','Babu komai a nan.'):X('No teacher assignments yet. The School Admin must assign teachers first.','Ba a ba malamai aji ba tukuna. School Admin ya fara ba su ajujuwa.')}</p>`}
+<div class="gh">${X('More','Ƙari')}</div><div class="tgrid">
+<button class="tile" id="grc">${ic('rc')}<span>${X('Report cards','Katin sakamako')}</span></button>
+<button class="tile" id="grm">${ic('at')}<span>${X('Attendance and comments','Halarta da sharhi')}</span></button>
+${c.role==='Examination Officer'?`<button class="tile" id="gex">${ic('ex')}<span>${X('Exam cards','Katin jarrabawa')}</span></button>`:''}
+${c.role==='School Admin'?'':`<button class="tile" id="gsg">${ic('sg')}<span>${X('My signature','Sa hannuna')}</span></button>`}</div>`,bar);wireOut();
 if($('gsg'))$('gsg').onclick=()=>mySig(c,()=>examHome(c));
 if($('gex'))$('gex').onclick=()=>examCards(c,()=>examHome(c));
 $('grc').onclick=()=>reportCards(c);$('grm').onclick=()=>remarks(c);
