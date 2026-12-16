@@ -782,30 +782,46 @@ if($('ro'))$('ro').onclick=()=>go('under_review','Give a reason for reopening. I
 
 // ===== Parent link requests (School Admin) =====
 async function parentRequests(c,note){
-const bar=barHtml(c.name,'School Admin');
+const T=(en,ha)=>LANG==='ha'?ha:en,bar=barHtml(c.name,'School Admin');
 const[sc,rq]=await Promise.all([db.from('schools').select('join_code').eq('id',c.sid).single(),db.rpc('school_guardian_requests',{p_school:c.sid})]);
-const back=`<button class="l" id="bk">← Back</button><h1>Parent requests</h1>`;
-if(rq.error){view(back+`<div class="err">${esc(rq.error.message)}</div><p class="muted">If this says the function does not exist, the database update 0007 has not been run yet.</p>`,bar);wireOut();$('bk').onclick=()=>adminHome(c);return}
+const back=`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Parents','Iyaye')}</h1>`;
+if(rq.error){view(back+`<div class="err">${esc(friendly(rq.error))}</div>`,bar);wireOut();$('bk').onclick=()=>adminHome(c);return}
 const code=sc.data&&sc.data.join_code,L=rq.data||[];
 view(back+`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div>
-<div class="card"><b>School code for parents</b><p style="font-size:28px;letter-spacing:3px;margin:6px 0;color:var(--navy);font-weight:700">${esc(code||'—')}</p><p class="muted" style="margin:0">Give this code to parents. They need it with their child’s admission number. You still confirm each request below.</p></div>
-<h2>Waiting for your decision</h2>${L.length?L.map(x=>`<div class="card"><b>${esc(x.parent||'Parent')}</b><div class="muted">Phone ${esc(x.phone)} · Admission no. ${esc(x.adm)}</div>
-<div style="margin:6px 0">${x.student?`Child: <b>${esc(x.student)}</b>${x['class']?' · '+esc(x['class']):''}`:'<span style="color:var(--bad)">No student has this admission number</span>'}</div>
-<div class="two"><button class="s" data-no="${x.id}">Reject</button><button class="b" data-ok="${x.id}" style="margin:0" ${x.student?'':'disabled'}>Approve</button></div></div>`).join(''):'<p class="muted">No requests waiting.</p>'}
-<div class="card"><p class="muted" style="margin:0">Only approve if you know this person is the child’s parent or guardian. Check the phone number against your records.</p></div>`,bar);wireOut();
-$('bk').onclick=()=>adminHome(c);
-const go=async(id,ok)=>{if(ok&&!confirm('Approve this parent for this child?'))return;const x=await db.rpc('decide_guardian',{p_request:id,p_approve:ok});if(x.error)return msg('m',friendly(x.error));parentRequests(c,ok?'Parent approved.':'Request rejected.')};
+<button class="b" id="pc">${T('Child codes for parents (fastest)','Lambobin yara ga iyaye (mafi sauri)')}</button>
+<h2>${T('Waiting requests','Buƙatun da ke jira')} (${L.length})</h2>${L.length?L.map(x=>`<div class="card">${x.student?`<b style="font-size:18px">${esc(x.student)}</b>${x['class']?' · '+esc(x['class']):''}`:`<b style="color:var(--bad)">${T('No student has this admission number','Babu ɗalibi mai wannan admission number')}</b>`}
+<div>${T('Parent','Iyaye')}: <b>${esc(x.parent||'')}</b></div><div class="muted">Adm. ${esc(x.adm)} · <a href="tel:${esc(String(x.phone).replace(/[^0-9+]/g,''))}">📞 ${esc(x.phone)}</a></div>
+<button class="b" data-ok="${x.id}" ${x.student?'':'disabled'}>✓ ${T('Approve','Amince')}</button><button class="s" data-no="${x.id}" style="width:100%;margin-top:8px">${T('Reject','Ƙi')}</button></div>`).join(''):`<p class="muted">${T('No requests waiting.','Babu buƙata da ke jira.')}</p>`}
+<div class="card"><p class="muted" style="margin:0">${T('Call the number and be sure before you approve. School code for requests','Ka kira lambar ka tabbatar kafin ka amince. Lambar makaranta don aika buƙata')}: <b>${esc(code||'—')}</b></p></div>`,bar);wireOut();
+$('bk').onclick=()=>adminHome(c);$('pc').onclick=()=>parentCodes(c);
+const go=async(id,ok)=>{if(ok&&!confirm(T('Approve this parent for this child?','Ka amince da wannan a matsayin iyayen yaron?')))return;const x=await db.rpc('decide_guardian',{p_request:id,p_approve:ok});if(x.error)return msg('m',friendly(x.error));parentRequests(c,ok?T('Parent approved.','An amince.'):T('Request rejected.','An ƙi buƙatar.'))};
 document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>go(b.dataset.ok,true));document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>go(b.dataset.no,false))}
 
-// ===== Parent portal =====
+async function parentCodes(c,pick,renew,note){
+const T=(en,ha)=>LANG==='ha'?ha:en,bar=barHtml(c.name,'School Admin'),so=await secOptions(c),sec=pick||(so.data&&so.data[0]&&so.data[0].id);
+const r=sec?await db.rpc('section_parent_codes',{p_section:sec,p_renew:renew||null}):{data:[],error:so.error},L=r.data||[];
+const text=x=>`${c.name}: ${x.name}. ${T('Parent code','Lambar iyaye')}: ${x.code}. ${T('Open','Buɗe')} ${location.origin+location.pathname} , ${T('create an account and enter the code. Do not share it.','ka buɗe account ka shigar da lambar. Kada ka ba wani.')}`;
+view(`<div class="noprint"><button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Child codes','Lambobin yara')}</h1>${note?`<div class="ok">${esc(note)}</div>`:''}${r.error?`<div class="err">${esc(friendly(r.error))}</div>`:''}<div id="m" class="err" hidden role="alert"></div>
+<div class="card"><label for="sa" style="margin-top:0">${T('Class and arm','Aji')}</label><select id="sa">${(so.data||[]).map(x=>`<option value="${x.id}" ${x.id===sec?'selected':''}>${esc(x.label)}</option>`).join('')}</select><p class="muted">${T('Each code works for 2 parents, for 30 days. Give it only to that child’s parent.','Kowace lamba tana aiki ga mutum 2, na kwana 30. Ka ba iyayen yaron kaɗai.')}</p>${L.length?`<button class="b" id="pr">${T('Print slips','Buga takardu')}</button>`:''}</div></div>
+${L.map(x=>`<div class="card" style="break-inside:avoid"><b>${esc(x.name)}</b> <span class="muted">${esc(x.adm)}</span><div style="font-size:24px;letter-spacing:3px;font-weight:700">${esc(x.code)}</div><div class="muted">${T('Used','An yi amfani')}: ${x.uses}/2 · ${T('until','har')} ${idDate(x.expires)}</div>
+<div class="noprint">${x.parents.map(p=>`<span class="chip">${esc(p.name||'?')}<button class="rmx" data-rm="${p.id}" data-st="${x.student_id}" aria-label="Remove">×</button></span>`).join('')}<div class="two"><a class="s" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text(x))}">WhatsApp</a><button class="s" data-new="${x.student_id}">${T('New code','Sabuwar lamba')}</button></div></div></div>`).join('')||`<p class="muted">${T('No enrolled students here.','Babu ɗalibai a nan.')}</p>`}`,bar);wireOut();
+$('bk').onclick=()=>parentRequests(c);$('sa').onchange=()=>parentCodes(c,$('sa').value);
+if($('pr'))$('pr').onclick=()=>window.print();
+document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{if(confirm(T('The old code will stop working. Continue?','Tsohuwar lambar za ta daina aiki. A ci gaba?')))parentCodes(c,sec,b.dataset.new,T('New code made.','An yi sabuwar lamba.'))});
+document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm(T('Remove this parent from this child?','A cire wannan daga yaron?')))return;const x=await db.from('student_guardians').delete().eq('student_id',b.dataset.st).eq('parent_id',b.dataset.rm);if(x.error)return msg('m',friendly(x.error));parentCodes(c,sec,null,T('Parent removed.','An cire.'))})}
+
 function parentLink(name,note,back){
 view(`<button class="l" id="bk">← ${XL('Back','Koma baya')}</button><h1>${XL('Find your child','Nemo ɗanka')}</h1>${note?`<div class="ok"><b>${XL('Request sent.','An aika buƙata.')}</b> ${esc(note)}</div>`:''}
+<div class="card"><h2 style="margin-top:0">${XL('I have a child code','Ina da lambar ɗana')}</h2><label for="pk">${XL('10-letter code from the school','Lambar haruffa 10 daga makaranta')}</label><input id="pk" autocomplete="off" autocapitalize="characters" maxlength="14"><div id="pm" class="err" hidden role="alert"></div><button class="b" id="pgo">${XL('See my child','Duba ɗana')}</button></div>
+<h2>${XL('No code? Send a request','Babu lambar? Aika buƙata')}</h2>
 <div class="card"><p class="muted" style="margin:0">${XL('Ask the school office or your child’s teacher for the school code. The school will check and confirm you before you see anything.','Ka tambayi ofishin makaranta ko malamin ɗanka lambar makaranta (school code). Makaranta za ta tabbatar da kai kafin ka ga komai.')}</p>
 <label for="jc">1. ${XL('School code','Lambar makaranta')}</label><input id="jc" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABC123">
 <label for="ad">2. ${XL('Child’s admission number','Lambar shigar ɗanka (admission no.)')}</label><input id="ad" autocomplete="off">
 <label for="ph">3. ${XL('Your phone number (the one the school has)','Lambar wayarka (wadda makaranta take da ita)')}</label><input id="ph" inputmode="tel" autocomplete="tel">
 <div id="m" class="err" hidden role="alert"></div><button class="b" id="go">${XL('Send to school','Aika wa makaranta')}</button></div>`,barHtml('EduSchool','Parent'));wireOut();
 $('bk').onclick=()=>back?back():home();
+$('pgo').onclick=async()=>{const k=$('pk').value.trim(),t=XL('See my child','Duba ɗana');if(!k)return msg('pm',XL('Type the code.','Rubuta lambar.'));busy($('pgo'),true,t);
+const x=await db.rpc('redeem_parent_code',{p_code:k});busy($('pgo'),false,t);if(x.error)return msg('pm',friendly(x.error));home()};
 $('go').onclick=async()=>{const jc=$('jc').value.trim(),ad=$('ad').value.trim(),ph=$('ph').value.trim(),t=XL('Send to school','Aika wa makaranta');
 if(!jc||!ad||!ph)return msg('m',XL('Fill in all three boxes.','Ka cika akwatuna uku duka.'));busy($('go'),true,t);
 const x=await db.rpc('request_child_link',{p_code:jc,p_adm:ad,p_phone:ph});busy($('go'),false,t);
