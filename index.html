@@ -57,7 +57,7 @@ fieldset{border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:8
 table{border-collapse:collapse;width:100%}th,td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:14px;text-align:left;vertical-align:top}th{background:var(--navy);color:#fff;font-weight:600}
 td input,td select{min-height:44px;font-size:15px;padding:0 8px}
 .bad{color:var(--bad);font-size:13px}.wn{color:var(--wt);font-size:13px}.okc{color:var(--okt);font-size:13px}
-.x{width:44px;height:44px;border:1px solid #CBD5E1;background:#fff;color:var(--bad);border-radius:12px;font-size:18px;cursor:pointer;padding:0}.rmx{border:0;background:none;color:var(--bad);font-size:18px;padding:0 0 0 6px;cursor:pointer;line-height:1;min-height:0}
+button.x{width:44px;height:44px;border:1px solid #CBD5E1;background:#fff;color:var(--bad);border-radius:12px;font-size:18px;cursor:pointer;padding:0}.rmx{border:0;background:none;color:var(--bad);font-size:18px;padding:0 0 0 6px;cursor:pointer;line-height:1;min-height:0}
 .sum{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin:6px 0 10px}.sum b{color:var(--navy)}
 .stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin:8px 0}
 input.sc{width:68px;min-height:48px;text-align:center;padding:0 4px}input.sc.bad{border-color:var(--bad);background:var(--badbg)}input.sc:disabled{opacity:.7;background:#F8FAFC}
@@ -604,18 +604,17 @@ if(h.error){if(isNet(h.error)){h=await idbGet('home:'+c.uid);off=true}else retur
 if(!h){OFFLINE=true;return view(`<h1>My classes</h1><div class="warn"><b>No internet connection</b> and nothing is saved on this phone yet. Connect once and open your classes. After that you can work offline.</div>`,bar)}
 OFFLINE=off;if(!off)await idbSet('home:'+c.uid,Object.assign({},h,{savedAt:Date.now()}));
 const{T,list,sheets,myArms}=h,pc=await pendingCount(),lbl=a=>(a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'Class')+' · '+(a.subjects?a.subjects.name:'Subject');
-view(`<h1>My classes</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}${T?`<br>${esc(T.academic_sessions.name)} · ${esc(T.name)}`:''}</p>
-${off?'<div class="warn"><b>Offline.</b> You can still enter scores. They are saved on this phone and sent when the internet returns.</div>':''}
-${!T?'<div class="warn">No current term yet. Ask the School Admin to set up the session and terms.</div>':!list.length?'<div class="warn">No classes assigned to you yet. Ask the School Admin to assign your classes and subjects.</div>':
-list.map((a,i)=>{const sh=sheets.find(x=>x.section_id===a.section_id&&x.subject_id===a.subject_id),p=SHEET_ST[sh?sh.status:'draft'];
-return`<button class="menu" data-i="${i}"><span><b>${esc(lbl(a))}</b><small>${sh?p[0]:'Not started'}</small></span><span class="go">${sh&&!['draft','returned'].includes(sh.status)?'View':'Enter scores'}</span></button>`}).join('')}
+const X=(en,ha)=>LANG==='ha'?ha:en,STH={draft:['Draft','Ba a aika ba'],submitted:['Submitted','An aika'],under_review:['Under review','Ana dubawa'],returned:['Returned: fix and send again','An mayar: gyara ka sake aikawa'],approved:['Approved','An amince'],published:['Published','An wallafa']};
+view(`<h1>${X('My classes','Ajujuwana')}</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}${T?`<br>${esc(T.academic_sessions.name)} · ${esc(T.name)}`:''}</p>
+${off?`<div class="warn"><b>${X('Offline.','Babu intanet.')}</b> ${X('You can still enter scores. They are saved on this phone and sent when the internet returns.','Za ka iya shigar da maki. Za a ajiye su a wayar, a aika idan intanet ta dawo.')}</div>`:''}
+${!T?`<div class="warn">${X('No current term yet. Ask the School Admin to set up the session and terms.','Babu term na yanzu. Ka tambayi School Admin ya saita session da terms.')}</div>`:!list.length?`<div class="warn">${X('No classes assigned to you yet. Ask the School Admin to assign your classes and subjects.','Ba a ba ka aji ba tukuna. Ka tambayi School Admin ya ba ka ajujuwa da darussa.')}</div>`:
+list.map((a,i)=>{const sh=sheets.find(x=>x.section_id===a.section_id&&x.subject_id===a.subject_id),stt=sh?sh.status:'draft',p=SHEET_ST[stt],open=!sh||['draft','returned'].includes(stt),sub=a.subjects?a.subjects.name:'',cl=a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'';
+return`<button class="menu" data-i="${i}" style="${stt==='returned'?'border-color:#B91C1C':''}"><span><b style="font-size:18px">${esc(sub)}</b><small>${esc(cl)}</small><span class="pill ${p[1]}" style="margin-top:6px">${esc(sh?STH[stt][LANG==='ha'?1:0]:X('Not started','Ba a fara ba'))}</span></span><span class="go">${open?X('Enter scores','Shigar da maki'):X('View','Duba')}</span></button>`}).join('')}
 <div id="m" class="ok" hidden role="status"></div>
-${!off&&T&&list.length?'<button class="s" id="dl" style="width:100%;margin-bottom:8px">Save all my classes for offline use</button>':''}
-${pc?`<button class="s" id="sn" style="width:100%;margin-bottom:8px">${pc} score row${pc>1?'s':''} waiting to sync · Sync now</button>`:''}
-${myArms.length?`<button class="menu" id="gm"><span><b>Attendance and comments</b><small>You are class teacher of ${esc(myArms.map(x=>(x.classes?x.classes.name:'')+' '+x.name).join(', '))}</small></span><span class="go">Open</span></button>`:''}
-${myArms.length&&!off?menu('gp','Student photos','Take passport photos for your class arm'):''}
-${menu('gsg','My signature','Draw or upload your signature')}
-<div class="card"><p class="muted" style="margin:0">Scores are saved on this phone first, then sent to the school. Submitting for review needs the internet. Logging out deletes the copy on this phone.</p></div>`,bar);wireOut();
+${!off&&T&&list.length?`<button class="s" id="dl" style="width:100%;margin-bottom:8px">${X('Save all my classes for offline use','Ajiye duk ajujuwana don aiki ba intanet')}</button>`:''}
+${pc?`<button class="s" id="sn" style="width:100%;margin-bottom:8px">${pc} ${X('score row'+(pc>1?'s':'')+' waiting to sync · Sync now','maki suna jiran aikawa · Aika yanzu')}</button>`:''}
+<div class="gh">${X('More','Ƙari')}</div><div class="tgrid">${myArms.length?`<button class="tile" id="gm">${ic('at')}<span>${X('Attendance and comments','Halarta da sharhi')}</span></button>`:''}${myArms.length&&!off?`<button class="tile" id="gp">${ic('ph')}<span>${X('Student photos','Hotunan ɗalibai')}</span></button>`:''}<button class="tile" id="gsg">${ic('sg')}<span>${X('My signature','Sa hannuna')}</span></button></div>
+<p class="muted" style="margin:10px 0 0">${X('Scores are saved on this phone first. Sending for review needs internet.','Ana ajiye maki a wayarka da farko. Aikawa don dubawa na bukatar intanet.')}</p>`,bar);wireOut();
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>teacherSheet(c,T,list[+b.dataset.i],lbl(list[+b.dataset.i])));
 $('gsg').onclick=()=>mySig(c,()=>teacherHome(c));
 if($('gm'))$('gm').onclick=()=>remarks(c);if($('gp'))$('gp').onclick=()=>photos(c,'teacher');
