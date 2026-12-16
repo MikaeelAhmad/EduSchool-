@@ -203,29 +203,43 @@ ${s.status==='active'?`<div class="ok">Your school is active. Features for your 
 <div class="card"><p class="muted" style="margin:0">Signed in securely. Next phases connect students, scores, results and report cards to this account.</p></div>`,
 barHtml(s.name||'EduSchool',ROLE[m.role]||m.role));wireOut()}
 
-function noSchool(name){view(`<h1>Welcome, ${esc(name)}</h1>
-<div class="card"><h2 style="margin-top:0">Register your school</h2><p class="muted" style="margin:0">You will become the School Admin. The platform owner approves new schools.</p>
-<label for="sn">School name</label><input id="sn">
-<label for="so">Type of school</label><select id="so"><option value="private">Private school</option><option value="public">Public (government) school</option></select>
-<label for="sty">What does your school run?</label><select id="sty"><option value="nps">Nursery and Primary only</option><option value="all">Nursery, Primary and Secondary</option><option value="sec">Secondary only (Junior and Senior)</option><option value="custom">Other (choose levels)</option></select>
-<div id="cu" hidden><fieldset><legend>Levels</legend>${[['nursery','Nursery'],['primary','Primary'],['jss','Junior Secondary'],['sss','Senior Secondary']].map(l=>`<label class="chk"><input type="checkbox" class="lv" value="${l[0]}"> ${l[1]}</label>`).join('')}</fieldset></div>
-<label for="sa">Address</label><input id="sa"><label for="sp">School phone</label><input id="sp" inputmode="tel"><label for="se">School email</label><input id="se" type="email">
-<div id="m" class="err" hidden role="alert"></div><button class="b" id="go">Register school</button></div>
-<div class="card"><h2 style="margin-top:0">Parent?</h2><p class="muted" style="margin:0">See your child’s published results. The school must confirm you first.</p><button class="b" id="pl">Link my child</button></div>
-<div class="card"><h2 style="margin-top:0">Teacher, Exam Officer or Head?</h2><p class="muted" style="margin:0">Your School Admin will send you an invite code. Enter it here to join your school.</p>
-<label for="ic">Invite code</label><input id="ic" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="ABCD-2345"><div id="im" class="err" hidden role="alert"></div><button class="b" id="ij">I have an invite code</button></div>`,barHtml('EduSchool','Account'));wireOut();
-$('pl').onclick=()=>parentLink(name);
-$('ij').onclick=async()=>{const k=$('ic').value.trim();if(k.replace(/[^A-Za-z0-9]/g,'').length<8)return msg('im','Enter the 8-character code you were sent.');
-busy($('ij'),true,'I have an invite code');const x=await db.rpc('redeem_staff_invite',{p_code:k});busy($('ij'),false,'I have an invite code');
+const XL=(en,ha)=>LANG==='ha'?ha:en;
+function noSchool(name){
+const big=(id,k,t,sub)=>`<button class="tile" id="${id}" style="min-height:110px">${ic(k)}<span>${t}<small style="display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:4px">${sub}</small></span></button>`;
+view(`<h1 style="margin-bottom:2px">${XL('Welcome','Barka da zuwa')}, ${esc(name)}</h1><p class="muted" style="margin:0 0 10px">${XL('Who are you? Tap one.','Ke wane ne? Danna ɗaya.')}</p>
+<div class="tgrid" style="grid-template-columns:1fr">
+${big('c1','pr',XL('I am a parent','Ni iyaye ne'),XL('See my child’s results','Ina so in ga sakamakon ɗana'))}
+${big('c2','sf',XL('I am a teacher or staff','Ni malami ne ko ma’aikaci'),XL('I have an invite code','Ina da lambar gayyata'))}
+${big('c3','se',XL('Register a new school','Yi rajistar sabuwar makaranta'),XL('I will be the School Admin','Zan zama shugaban makaranta'))}</div>`,barHtml('EduSchool','Account'));wireOut();
+$('c1').onclick=()=>parentLink(name,null,()=>noSchool(name));$('c2').onclick=()=>staffJoin(name);$('c3').onclick=()=>schoolForm(name)}
+
+function staffJoin(name){
+view(`<button class="l" id="bk">← ${XL('Back','Koma baya')}</button><h1>${XL('Invite code','Lambar gayyata')}</h1>
+<div class="card"><p class="muted" style="margin:0">${XL('Your School Admin sent you a code of 8 letters and numbers, for example ABCD-2345. Type it below.','Shugaban makarantarka ya aiko maka lamba mai haruffa da lambobi 8, misali ABCD-2345. Ka rubuta ta a nan.')}</p>
+<label for="ic">${XL('Invite code','Lambar gayyata')}</label><input id="ic" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="ABCD-2345"><div id="im" class="err" hidden role="alert"></div><button class="b" id="ij">${XL('Join my school','Shiga makarantata')}</button></div>`,barHtml('EduSchool','Account'));wireOut();
+$('bk').onclick=()=>noSchool(name);
+$('ij').onclick=async()=>{const k=$('ic').value.trim();if(k.replace(/[^A-Za-z0-9]/g,'').length<8)return msg('im',XL('Enter the 8-character code you were sent.','Ka rubuta lambar mai haruffa 8 da aka aiko maka.'));
+const t=XL('Join my school','Shiga makarantata');busy($('ij'),true,t);const x=await db.rpc('redeem_staff_invite',{p_code:k});busy($('ij'),false,t);
 if(x.error)return msg('im',/does not exist/i.test(x.error.message||'')?'Invite codes are not switched on yet. Ask the School Admin.':friendly(x.error));
-if(!x.data||!x.data.ok)return msg('im',(x.data&&x.data.error)||'This code did not work.');home()};
+if(!x.data||!x.data.ok)return msg('im',(x.data&&x.data.error)||'This code did not work.');home()}}
+
+function schoolForm(name){
+view(`<button class="l" id="bk">← ${XL('Back','Koma baya')}</button><h1>${XL('Register your school','Yi rajistar makarantarka')}</h1>
+<div class="card"><p class="muted" style="margin:0">${XL('You will become the School Admin. The platform owner approves new schools, so you may need to wait.','Za ka zama shugaban makaranta (School Admin). Mai app yana amincewa da sabbin makarantu, don haka ana iya jira kaɗan.')}</p>
+<label for="sn">${XL('School name','Sunan makaranta')}</label><input id="sn">
+<label for="so">${XL('Type of school','Nau’in makaranta')}</label><select id="so"><option value="private">${XL('Private school','Makarantar masu zaman kansu')}</option><option value="public">${XL('Public (government) school','Makarantar gwamnati')}</option></select>
+<label for="sty">${XL('What does your school run?','Waɗanne matakai makarantarka take da su?')}</label><select id="sty"><option value="nps">${XL('Nursery and Primary only','Nursery da Primary kawai')}</option><option value="all">${XL('Nursery, Primary and Secondary','Nursery, Primary da Secondary')}</option><option value="sec">${XL('Secondary only (Junior and Senior)','Secondary kawai (Junior da Senior)')}</option><option value="custom">${XL('Other (choose levels)','Wani (zaɓi matakai)')}</option></select>
+<div id="cu" hidden><fieldset><legend>${XL('Levels','Matakai')}</legend>${[['nursery','Nursery'],['primary','Primary'],['jss','Junior Secondary'],['sss','Senior Secondary']].map(l=>`<label class="chk"><input type="checkbox" class="lv" value="${l[0]}"> ${l[1]}</label>`).join('')}</fieldset></div>
+<label for="sa">${XL('Address','Adireshi')}</label><input id="sa"><label for="sp">${XL('School phone','Wayar makaranta')}</label><input id="sp" inputmode="tel"><label for="se">${XL('School email (optional)','Email na makaranta (ba tilas ba)')}</label><input id="se" type="email">
+<div id="m" class="err" hidden role="alert"></div><button class="b" id="go">${XL('Register school','Yi rajistar makaranta')}</button></div>`,barHtml('EduSchool','Account'));wireOut();
+$('bk').onclick=()=>noSchool(name);
 $('sty').onchange=()=>{$('cu').hidden=$('sty').value!=='custom'};
-$('go').onclick=async()=>{const n=$('sn').value.trim();if(!n)return msg('m','Enter the school name.');
+$('go').onclick=async()=>{const n=$('sn').value.trim();if(!n)return msg('m',XL('Enter the school name.','Ka rubuta sunan makaranta.'));
 const P={nps:['nursery','primary'],all:['nursery','primary','jss','sss'],sec:['jss','sss']};
 const lv=$('sty').value==='custom'?[...document.querySelectorAll('.lv')].filter(x=>x.checked).map(x=>x.value):P[$('sty').value];
-if(!lv.length)return msg('m','Tick at least one level.');busy($('go'),true,'Register school');
+if(!lv.length)return msg('m',XL('Tick at least one level.','Zaɓi aƙalla mataki ɗaya.'));const t=XL('Register school','Yi rajistar makaranta');busy($('go'),true,t);
 const{error}=await db.rpc('register_school',{p_name:n,p_ownership:$('so').value,p_levels:lv,p_address:$('sa').value.trim()||null,p_phone:$('sp').value.trim()||null,p_email:$('se').value.trim()||null});
-busy($('go'),false,'Register school');if(error)return msg('m',friendly(error));home()}}
+busy($('go'),false,t);if(error)return msg('m',friendly(error));home()}}
 
 async function superAdmin(name){
 const[sc,mm]=await Promise.all([db.from('schools').select('id,name,status,created_at,ownership,levels,address,phone,email').order('created_at',{ascending:false}),
@@ -761,17 +775,17 @@ document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>go(b.dataset.ok,
 
 // ===== Parent portal =====
 function parentLink(name,note,back){
-view(`<button class="l" id="bk">← Back</button><h1>Link your child</h1>${note?`<div class="ok">${esc(note)}</div>`:''}
-<div class="card"><p class="muted" style="margin:0">Ask the school for its <b>school code</b>. Then enter your child’s admission number and your phone number. The school will confirm before you see anything.</p>
-<label for="jc">School code</label><input id="jc" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABC123">
-<label for="ad">Child’s admission number</label><input id="ad" autocomplete="off">
-<label for="ph">Your phone number (the one the school has)</label><input id="ph" inputmode="tel" autocomplete="tel">
-<div id="m" class="err" hidden role="alert"></div><button class="b" id="go">Send request to school</button></div>`,barHtml('EduSchool','Parent'));wireOut();
+view(`<button class="l" id="bk">← ${XL('Back','Koma baya')}</button><h1>${XL('Find your child','Nemo ɗanka')}</h1>${note?`<div class="ok"><b>${XL('Request sent.','An aika buƙata.')}</b> ${esc(note)}</div>`:''}
+<div class="card"><p class="muted" style="margin:0">${XL('Ask the school office or your child’s teacher for the school code. The school will check and confirm you before you see anything.','Ka tambayi ofishin makaranta ko malamin ɗanka lambar makaranta (school code). Makaranta za ta tabbatar da kai kafin ka ga komai.')}</p>
+<label for="jc">1. ${XL('School code','Lambar makaranta')}</label><input id="jc" autocomplete="off" autocapitalize="characters" maxlength="10" placeholder="ABC123">
+<label for="ad">2. ${XL('Child’s admission number','Lambar shigar ɗanka (admission no.)')}</label><input id="ad" autocomplete="off">
+<label for="ph">3. ${XL('Your phone number (the one the school has)','Lambar wayarka (wadda makaranta take da ita)')}</label><input id="ph" inputmode="tel" autocomplete="tel">
+<div id="m" class="err" hidden role="alert"></div><button class="b" id="go">${XL('Send to school','Aika wa makaranta')}</button></div>`,barHtml('EduSchool','Parent'));wireOut();
 $('bk').onclick=()=>back?back():home();
-$('go').onclick=async()=>{const jc=$('jc').value.trim(),ad=$('ad').value.trim(),ph=$('ph').value.trim();
-if(!jc||!ad||!ph)return msg('m','Fill in all three boxes.');busy($('go'),true,'Send request to school');
-const x=await db.rpc('request_child_link',{p_code:jc,p_adm:ad,p_phone:ph});busy($('go'),false,'Send request to school');
-if(x.error)return msg('m',friendly(x.error));parentLink(name,'Request sent. The school will confirm it. Come back later and log in again.',back)}}
+$('go').onclick=async()=>{const jc=$('jc').value.trim(),ad=$('ad').value.trim(),ph=$('ph').value.trim(),t=XL('Send to school','Aika wa makaranta');
+if(!jc||!ad||!ph)return msg('m',XL('Fill in all three boxes.','Ka cika akwatuna uku duka.'));busy($('go'),true,t);
+const x=await db.rpc('request_child_link',{p_code:jc,p_adm:ad,p_phone:ph});busy($('go'),false,t);
+if(x.error)return msg('m',friendly(x.error));parentLink(name,XL('The school will confirm it. Come back later and log in again to see your child.','Makaranta za ta tabbatar. Ka dawo daga baya ka sake shiga don ganin ɗanka.'),back)}}
 
 const PTOP={1:['#E8B44C','#15345B'],2:['#C5CDD6','#15345B'],3:['#9A5B24','#fff']};
 async function parentHome(c){
@@ -779,10 +793,10 @@ const[ch,rq]=await Promise.all([db.rpc('parent_children'),db.from('guardian_requ
 const bar=barHtml('EduSchool','Parent');
 if(ch.error)return view(`<div class="err">${esc(ch.error.message)}</div><p class="muted">If this says the function does not exist, the database update 0007 has not been run yet.</p>`,bar);
 const L=ch.data||[],P=rq.data||[];
-view(`<h1>My children</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)}</p>
-${L.length?L.map((x,i)=>`<button class="menu" data-i="${i}"><span><b>${esc(x.name)}</b><small>${esc(x.class||'')} · ${esc(x.school)} · Adm. ${esc(x.admission_no)}</small></span><span class="go">Results</span></button>`).join(''):'<div class="warn">No child is linked yet.</div>'}
-${P.map(x=>`<div class="card"><b>Admission no. ${esc(x.admission_no)}</b> <span class="pill p">Waiting for the school</span></div>`).join('')}
-<button class="b" id="pl">Link another child</button>`,bar);wireOut();
+view(`<h1>${XL('My children','Yarana')}</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)}</p>
+${L.length?L.map((x,i)=>`<button class="menu" data-i="${i}"><span><b>${esc(x.name)}</b><small>${esc(x.class||'')} · ${esc(x.school)} · Adm. ${esc(x.admission_no)}</small></span><span class="go">${XL('Results','Sakamako')}</span></button>`).join(''):`<div class="warn">${XL('No child is linked yet. Tap the button below to find your child.','Ba a haɗa ɗa ba tukuna. Danna maɓallin ƙasa don nemo ɗanka.')}</div>`}
+${P.map(x=>`<div class="card"><b>${XL('Admission no.','Lambar shiga')} ${esc(x.admission_no)}</b> <span class="pill p">${XL('Waiting for the school','Ana jiran makaranta')}</span></div>`).join('')}
+<button class="b" id="pl">${L.length?XL('Add another child','Ƙara wani ɗa'):XL('Find my child','Nemo ɗana')}</button>`,bar);wireOut();
 $('pl').onclick=()=>parentLink(c.uname,null,()=>parentHome(c));
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>parentChild(c,L[+b.dataset.i]))}
 
