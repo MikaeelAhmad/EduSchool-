@@ -228,17 +228,26 @@ const{error}=await db.rpc('register_school',{p_name:n,p_ownership:$('so').value,
 busy($('go'),false,'Register school');if(error)return msg('m',friendly(error));home()}}
 
 async function superAdmin(name){
-const{data:L,error}=await db.from('schools').select('id,name,school_type,status,created_at,ownership,levels').order('created_at',{ascending:false});
-if(error)return view(`<div class="err">Could not load schools: ${esc(error.message)}</div>`);
-const c=s=>L.filter(x=>x.status===s).length;
-view(`<h1>Platform overview</h1><p class="muted" style="margin:0 0 10px">${esc(name)} · Super Admin</p>
-<div class="card"><b>${L.length}</b> schools · <b>${c('pending')}</b> waiting · <b>${c('active')}</b> active · <b>${c('suspended')}</b> suspended</div>
-<h2>Schools</h2><div class="card">${L.length?L.map(s=>`<div class="sch"><div><b>${esc(s.name)}</b><div class="muted">${s.ownership==='public'?'Public':'Private'} · ${esc(structLabel(s.levels))} · ${new Date(s.created_at).toLocaleDateString()}</div></div>
-<div style="display:flex;gap:6px;align-items:center"><span class="pill ${s.status==='active'?'':s.status==='pending'?'p':'x'}">${esc(s.status)}</span>
-${s.status!=='active'?`<button class="s" data-id="${s.id}" data-st="active">Activate</button>`:`<button class="s" data-id="${s.id}" data-st="suspended">Suspend</button>`}</div></div>`).join(''):'<p class="muted" style="margin:0">No schools registered yet.</p>'}</div>
-<div id="m" class="err" hidden role="alert"></div>`,barHtml('EduSchool Management','Super Admin'));wireOut();
+const[sc,mm]=await Promise.all([db.from('schools').select('id,name,status,created_at,ownership,levels,address,phone,email').order('created_at',{ascending:false}),
+db.from('school_members').select('school_id,profiles(full_name)').eq('role','school_admin').eq('active',true)]);
+if(sc.error)return view(`<div class="err">Could not load schools: ${esc(sc.error.message)}</div>`);
+const L=sc.data,H=LANG==='ha',T=(en,ha)=>H?ha:en,adm={};(mm.data||[]).forEach(x=>{adm[x.school_id]=(x.profiles&&x.profiles.full_name)||''});
+const by=st=>L.filter(x=>x.status===st),wait=by('pending'),act=by('active'),sus=by('suspended');
+const card=(s,btn)=>`<div class="card" style="margin-bottom:10px"><b style="font-size:17px">${esc(s.name)}</b>
+<div class="muted">${s.ownership==='public'?T('Public','Ta gwamnati'):T('Private','Ta masu zaman kansu')} · ${esc(structLabel(s.levels))}<br>${T('Admin','Shugaba')}: <b>${esc(adm[s.id]||'—')}</b>${s.phone?' · '+esc(s.phone):''}${s.email?'<br>'+esc(s.email):''}${s.address?'<br>'+esc(s.address):''}<br>${T('Registered','An yi rajista')}: ${esc(new Date(s.created_at).toLocaleDateString())}</div>${btn}</div>`;
+const b1=s=>`<button class="b" data-id="${s.id}" data-st="active" data-nm="${esc(s.name)}">${T('Approve this school','Amince da wannan makaranta')}</button>`,
+b2=s=>`<button class="s" data-id="${s.id}" data-st="suspended" data-nm="${esc(s.name)}" style="margin-top:8px">${T('Suspend','Dakatar')}</button>`,
+b3=s=>`<button class="b" data-id="${s.id}" data-st="active" data-nm="${esc(s.name)}">${T('Activate again','Sake kunnawa')}</button>`;
+view(`<h1 style="margin-bottom:2px">${T('Schools','Makarantu')}</h1><p class="muted" style="margin:0 0 8px">${esc(name)} · Super Admin</p>
+<div class="card"><b>${L.length}</b> ${T('schools','makarantu')} · <b>${act.length}</b> ${T('active','suna aiki')} · <b>${wait.length}</b> ${T('waiting','suna jira')} · <b>${sus.length}</b> ${T('suspended','an dakatar')}</div>
+<div id="m" class="err" hidden role="alert"></div>
+${wait.length?`<div class="gh">${T('Waiting for your approval','Suna jiran amincewarka')} (${wait.length})</div>${wait.map(s=>card(s,b1(s))).join('')}`:`<div class="ok" style="margin-top:10px">${T('No school is waiting for approval.','Babu makarantar da ke jiran amincewa.')}</div>`}
+${act.length?`<div class="gh">${T('Active schools','Makarantu masu aiki')}</div>${act.map(s=>card(s,b2(s))).join('')}`:''}
+${sus.length?`<div class="gh">${T('Suspended','An dakatar')}</div>${sus.map(s=>card(s,b3(s))).join('')}`:''}
+${L.length?'':`<p class="muted">${T('No schools registered yet.','Ba a yi rajistar makaranta ba tukuna.')}</p>`}`,barHtml('EduSchool Management','Super Admin'));wireOut();
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
-if(b.dataset.st==='suspended'&&!confirm('Suspend this school? Its users will lose access until it is activated again.'))return;
+const ok=b.dataset.st==='suspended'?T('Suspend this school? Its users will lose access until it is activated again.','Za a dakatar da wannan makaranta? Masu amfani da ita ba za su iya shiga ba sai an sake kunna ta.'):T('Approve and activate this school?','Za a amince a kunna wannan makaranta?');
+if(!confirm(ok+'\n\n'+b.dataset.nm))return;
 b.disabled=true;const{error}=await db.from('schools').update({status:b.dataset.st}).eq('id',b.dataset.id);
 if(error){b.disabled=false;return msg('m',friendly(error))}superAdmin(name)})}
 
