@@ -807,8 +807,16 @@ const[so,g]=await Promise.all([secOptions(c),getTerm(c.sid)]);
 if(so.error||g.error){view(back+`<div class="err">${esc((so.error||g.error).message)}</div>`,bar);wireOut();$('bk').onclick=goBack;return}
 if(!g.term||!so.data.length){view(back+'<div class="warn">Set up a session, classes and class arms first.</div>',bar);wireOut();$('bk').onclick=goBack;return}
 view(back+`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0 0 6px">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)}. Only <b>published</b> results appear on report cards.</p>
-<label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select><button class="b" id="go">Show report cards</button></div>`,bar);wireOut();
+<label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select><div id="wn" style="margin-top:10px"></div><button class="b" id="go">Show report cards</button></div>`,bar);wireOut();
 $('bk').onclick=goBack;
+// plain-language check of what is missing for the chosen class (reads only)
+let wnTok=0;const chk=async()=>{const tok=++wnTok,sec=$('sa').value,w=$('wn');w.innerHTML='';
+const[cl,sg]=await Promise.all([db.from('sections').select('class_teacher_id').eq('id',sec).single(),loadSigs(sec)]);if(tok!==wnTok||cl.error)return;
+const L=[];if(!cl.data.class_teacher_id)L.push('No class teacher is set for this class. The class teacher’s signature and comments will be empty.'+(c.role==='School Admin'?' <button class="s" id="wa" style="margin-top:8px">Choose class teacher</button>':' Ask the School Admin to set one.'));
+else if(!sg.teacher)L.push('The class teacher has not saved a signature yet. Ask them to open <b>My signature</b> with their own account.');
+if(!sg.head)L.push('No Principal / Head signature is saved yet for this class.');
+w.innerHTML=L.map(x=>`<div class="warn" style="margin-bottom:8px">${x}</div>`).join('');if($('wa'))$('wa').onclick=()=>assign(c)};
+$('sa').onchange=chk;chk();
 $('go').onclick=async()=>{busy($('go'),true,'Show report cards');const r=await db.rpc('class_report_cards',{p_section:$('sa').value,p_term:g.term.id});busy($('go'),false,'Show report cards');
 if(r.error)return msg('m',r.error.message&&/does not exist/i.test(r.error.message)?'The database update 0008 has not been run yet.':friendly(r.error));
 const d=r.data,S=d.students||[];if(!S.length)return msg('m','No published results for this class yet. Publish the score sheets first.');
