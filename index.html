@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>EduSchool Management</title>
 <meta name="theme-color" content="#0B1F4B">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -147,12 +148,12 @@ const barHtml=(title,sub)=>'<!--BAR:'+encodeURIComponent(JSON.stringify([title,s
 const wireOut=()=>{};
 // ===== Shell: header, sidebar, bottom navigation, language =====
 let LANG='en';try{LANG=localStorage.getItem('edu.lang')==='ha'?'ha':'en'}catch(e){}
-const TX={en:{home:'Home',scores:'Enter Scores',cards:'Report Cards',more:'More',out:'Log out',review:'Review results',setup:'Set up school',students:'Students',add:'Add students',staff:'Staff and leadership',assign:'Assign teachers',parents:'Parent requests',link:'Link another child',remarks:'Attendance and comments',lang:'Language',menu:'Menu',manage:'Manage',tagline:'Simplifying School Management.'},
-ha:{home:'Gida',scores:'Shigar da Maki',cards:'Takardun Sakamako',more:'Ƙari',out:'Fita',review:'Duba Sakamako',setup:'Saita Makaranta',students:'Ɗalibai',add:'Ƙara Ɗalibai',staff:'Ma’aikata da Shugabanci',assign:'Ba Malamai Aji',parents:'Buƙatun Iyaye',link:'Haɗa Wani Yaro',remarks:'Halarta da Sharhi',lang:'Harshe',menu:'Menu',manage:'Gudanarwa',tagline:'Sauƙaƙa Gudanar da Makaranta.'}};
+const TX={en:{home:'Home',photos:'Student photos',brand:'School identity',scores:'Enter Scores',cards:'Report Cards',more:'More',out:'Log out',review:'Review results',setup:'Set up school',students:'Students',add:'Add students',staff:'Staff and leadership',assign:'Assign teachers',parents:'Parent requests',link:'Link another child',remarks:'Attendance and comments',lang:'Language',menu:'Menu',manage:'Manage',tagline:'Simplifying School Management.'},
+ha:{home:'Gida',photos:'Hotunan Ɗalibai',brand:'Shaidar Makaranta',scores:'Shigar da Maki',cards:'Takardun Sakamako',more:'Ƙari',out:'Fita',review:'Duba Sakamako',setup:'Saita Makaranta',students:'Ɗalibai',add:'Ƙara Ɗalibai',staff:'Ma’aikata da Shugabanci',assign:'Ba Malamai Aji',parents:'Buƙatun Iyaye',link:'Haɗa Wani Yaro',remarks:'Halarta da Sharhi',lang:'Harshe',menu:'Menu',manage:'Gudanarwa',tagline:'Sauƙaƙa Gudanar da Makaranta.'}};
 const tx=k=>(TX[LANG]&&TX[LANG][k])||TX.en[k]||k;
 const SHELL={title:'EduSchool Management',sub:'',signed:false,term:''};let NAV=null,NAVACT='home';
 const initials=n=>String(n||'E').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
-function headerHtml(){return`<div class="hdr"><div class="crest" aria-hidden="true">${esc(initials(SHELL.title))}</div><div class="hn"><b class="hd">${esc(SHELL.title)}</b><small>${esc([SHELL.sub,SHELL.term].filter(Boolean).join(' · ')||tx('tagline'))}</small></div>
+function headerHtml(){return`<div class="hdr"><div class="crest" aria-hidden="true">${esc(initials(SHELL.title))}</div><div class="hn"><b class="hd">${esc(SHELL.title)}</b><small>${esc([SHELL.sub,SHELL.term,(typeof OFFLINE!=='undefined'&&OFFLINE)?'Offline':''].filter(Boolean).join(' · ')||tx('tagline'))}</small></div>
 <div class="lang" role="group" aria-label="${esc(tx('lang'))}"><button data-lang="en" aria-pressed="${LANG==='en'}">EN</button><button data-lang="ha" aria-pressed="${LANG==='ha'}">HA</button></div>${SHELL.signed&&!NAV?`<button class="hout" data-out="1">${esc(tx('out'))}</button>`:''}</div>`}
 function sideHtml(){if(!NAV)return'';const it=(a,i,k)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="${k}:${i}">${esc(tx(a.t))}</button>`;
 return`<div class="sg">${esc(tx('menu'))}</div>${NAV.items.map((a,i)=>it(a,i,'i')).join('')}${NAV.more.length?`<div class="sg">${esc(tx('manage'))}</div>${NAV.more.map((a,i)=>it(a,i,'m')).join('')}`:''}<div class="sg"></div><button class="si" data-out="1">${esc(tx('out'))}</button>`}
@@ -160,22 +161,22 @@ function bnavHtml(){if(!NAV)return'';return NAV.items.slice(0,3).map((a,i)=>`<bu
 function renderShell(){$('bar').innerHTML=headerHtml();$('side').innerHTML=sideHtml();$('bnav').innerHTML=bnavHtml();document.body.classList.toggle('hasnav',!!NAV)}
 function openDrawer(){$('drawer').innerHTML=`<div class="dv" data-nav="close"></div><div class="dp" role="dialog" aria-label="${esc(tx('more'))}"><div class="dh"><b class="hd">${esc(tx('more'))}</b><button class="s" data-nav="close" aria-label="Close">×</button></div>${NAV.more.map((a,i)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="m:${i}">${esc(tx(a.t))}</button>`).join('')}<div class="sg">${esc(tx('lang'))}</div><div class="lang2"><button class="s" data-lang="en" aria-pressed="${LANG==='en'}">English</button><button class="s" data-lang="ha" aria-pressed="${LANG==='ha'}">Hausa</button></div><button class="si" data-out="1">${esc(tx('out'))}</button></div>`;$('drawer').hidden=false}
 function navFor(role,c){const A=Object.assign({role:'School Admin'},c),I=(k,t,go)=>({k,t,go});
-if(role==='school_admin')return{items:[I('home','home',()=>adminHome(c)),I('review','review',()=>examHome(A)),I('cards','cards',()=>reportCards(A))],more:[I('setup','setup',()=>setup(c)),I('add','add',()=>enrol(c)),I('students','students',()=>studentList(c)),I('staff','staff',()=>staff(c)),I('assign','assign',()=>assign(c)),I('parents','parents',()=>parentRequests(c)),I('remarks','remarks',()=>remarks(A))]};
+if(role==='school_admin')return{items:[I('home','home',()=>adminHome(c)),I('review','review',()=>examHome(A)),I('cards','cards',()=>reportCards(A))],more:[I('setup','setup',()=>setup(c)),I('add','add',()=>enrol(c)),I('students','students',()=>studentList(c)),I('staff','staff',()=>staff(c)),I('assign','assign',()=>assign(c)),I('parents','parents',()=>parentRequests(c)),I('remarks','remarks',()=>remarks(A)),I('photos','photos',()=>photos(c,'admin')),I('brand','brand',()=>branding(c))]};
 if(role==='review')return{items:[I('home','home',()=>examHome(c)),I('cards','cards',()=>reportCards(c))],more:[I('remarks','remarks',()=>remarks(c))]};
 if(role==='teacher')return{items:[I('home','scores',()=>teacherHome(c))],more:[]};
 if(role==='parent')return{items:[I('home','home',()=>parentHome(c))],more:[I('link','link',()=>parentLink(c.uname,null,()=>parentHome(c)))]};
 return{items:[],more:[]}}
-function openRole(role,c){NAVACT='home';NAV=navFor(role,c);SHELL.term='';
+function openRole(role,c){NAVACT='home';NAV=navFor(role,c);SHELL.term='';if(role==='teacher')idbSet('identity',{role:'teacher',ctx:c,savedAt:Date.now()});
 if(c.sid)getTerm(c.sid).then(g=>{if(g&&g.term){SHELL.term=g.term.academic_sessions.name+' · '+g.term.name;renderShell()}}).catch(()=>{});
 return({school_admin:adminHome,teacher:teacherHome,parent:parentHome,review:examHome})[role](c)}
 if(document.addEventListener)document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-nav],[data-lang],[data-out]');if(!t)return;
 if(t.dataset.lang){LANG=t.dataset.lang;try{localStorage.setItem('edu.lang',LANG)}catch(x){}renderShell();if(!$('drawer').hidden)openDrawer();return}
-if(t.dataset.out){await db.auth.signOut();NAV=null;SHELL.signed=false;SHELL.term='';SHELL.sub='';SHELL.title='EduSchool Management';$('drawer').hidden=true;login();return}
+if(t.dataset.out){const pn=await pendingCount();if(pn&&!confirm(pn+' score row(s) have not been sent yet. If you log out now they will be deleted from this phone. Log out anyway?'))return;await clearOffline();try{await db.auth.signOut()}catch(x){}NAV=null;SHELL.signed=false;SHELL.term='';SHELL.sub='';SHELL.title='EduSchool Management';$('drawer').hidden=true;login();return}
 const d=t.dataset.nav;if(d==='more')return openDrawer();if(d==='close'){$('drawer').hidden=true;return}
 const p=d.split(':'),a=(p[0]==='i'?NAV.items:NAV.more)[+p[1]];if(!a)return;NAVACT=a.k;$('drawer').hidden=true;a.go()});
 
 async function home(){
-const{data:u}=await db.auth.getUser();const user=u&&u.user;if(!user)return login();
+const{data:u,error:ue}=await db.auth.getUser();if(ue&&isNet(ue))return startOffline();const user=u&&u.user;if(!user)return login();
 const{data:prof}=await db.from('profiles').select('full_name,is_super_admin').eq('id',user.id).maybeSingle();
 const{data:mem,error:me}=await db.from('school_members').select('role,school_id,schools(name,status,ownership,levels)').eq('user_id',user.id).eq('active',true);
 if(me)return view(`<div class="err">Could not load your account: ${esc(me.message)}</div>`);
@@ -240,9 +241,9 @@ const[cl,sc,su,st]=await Promise.all(['classes','sections','subjects','students'
 view(`<h1>School Admin portal</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}<br>${c.ownership==='public'?'Public':'Private'} school · ${esc(structLabel(c.levels))}</p>
 <div class="card"><b>${cl}</b> classes · <b>${sc}</b> class arms · <b>${su}</b> subjects · <b>${st}</b> students</div>
 ${menu('gs','Set up school','Session, classes, class arms and subjects')}
-${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}
+${menu('ge','Add students','Paste a list or upload Excel/CSV')}${menu('gl','Students','Search and view enrolled students')}${menu('gt','Staff and leadership','Heads, principals, teachers, exam officers')}${menu('gk','Assign teachers','Give teachers their classes and subjects')}${menu('gr','Review results','Approve, return or publish score sheets')}${menu('gq','Parent requests','Confirm parents and share the school code')}${menu('gc','Report cards','Print or save report cards for a class')}${menu('gm','Attendance and comments','Days present and comments for report cards')}${menu('gp','Student photos','Take or upload passport photos')}${menu('gb','School identity','Crest, motto and school colour')}
 <div class="card"><p class="muted" style="margin:0">Report cards are ready for classes with published results.</p></div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c))}
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c)}
 
 async function setup(c,note){
 const[ses,cls,sec,sub]=await Promise.all([
@@ -522,75 +523,121 @@ const ordn=n=>{if(n===null)return'–';const v=n%100;if(v>=11&&v<=13)return n+'t
 const gradeOf=(t,bands)=>{const b=[...bands].sort((x,y)=>y.min_score-x.min_score).find(x=>t>=Number(x.min_score));return b?b.grade:'–'};
 const SHEET_ST={draft:['Draft',''],submitted:['Submitted','p'],under_review:['Under review','p'],returned:['Returned for correction','x'],approved:['Approved',''],published:['Published','']};
 
+// ---- offline storage (IndexedDB; falls back to memory if the browser blocks it) ----
+const isNet=e=>!!e&&/fetch|network|load failed|timeout|ECONN|offline/i.test(String(e.message||e));
+let OFFLINE=false,SYNCING=false,LASTSYNC=0;const MEM=new Map();let _idb=null;
+function idb(){return _idb||(_idb=new Promise(res=>{try{if(typeof indexedDB==='undefined')return res(null);const r=indexedDB.open('eduschool',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
+async function idbGet(k){const d=await idb();if(!d)return MEM.get(k);return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}
+async function idbSet(k,v){const d=await idb();if(!d){MEM.set(k,v);return}return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+async function idbDel(k){const d=await idb();if(!d){MEM.delete(k);return}return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+async function idbKeys(p){const d=await idb();if(!d)return[...MEM.keys()].filter(k=>String(k).startsWith(p));return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>res((q.result||[]).filter(k=>String(k).startsWith(p)));q.onerror=()=>res([])})}
+async function pendingCount(){let n=0;for(const k of await idbKeys('pending:')){const p=await idbGet(k);if(p)n+=Object.keys(p.studentMarks||{}).length}return n}
+async function clearOffline(){DATC.clear();for(const p of ['home:','sheet:','pending:','identity'])for(const k of await idbKeys(p))await idbDel(k)}
+
+// send saved-on-phone scores to the database. Safe to repeat: the database overwrites the same student's row.
+async function syncSheet(sid,comps){const key='pending:'+sid,p=await idbGet(key);if(!p||!Object.keys(p.studentMarks||{}).length)return{ok:true,n:0};
+const rows=[],sent={};for(const[id,e]of Object.entries(p.studentMarks)){const r=rowCalc(comps,e.marks);if(r.bad.length)continue;const marks={};comps.forEach(k=>{const v=e.marks[k.key];if(v!==undefined&&String(v).trim()!=='')marks[k.key]=Number(String(v).replace(',','.'))});rows.push({student_id:id,marks});sent[id]=e.v}
+if(!rows.length)return{ok:true,n:0,skipped:true};
+const x=await db.rpc('save_scores',{p_sheet:sid,p_rows:rows});if(x.error)return{ok:false,net:isNet(x.error),error:x.error};
+if(p.snapKey){const sn=await idbGet(p.snapKey);if(sn&&sn.M){rows.forEach(r=>{sn.M[r.student_id]=Object.fromEntries(Object.entries(r.marks).map(([k,v])=>[k,String(v)]))});await idbSet(p.snapKey,sn)}}
+const cur=(await idbGet(key))||p;for(const id of Object.keys(sent))if(cur.studentMarks[id]&&cur.studentMarks[id].v===sent[id])delete cur.studentMarks[id];
+if(Object.keys(cur.studentMarks).length)await idbSet(key,cur);else await idbDel(key);return{ok:true,n:rows.length}}
+async function syncAll(){if(SYNCING)return{ok:0,fail:0};SYNCING=true;LASTSYNC=Date.now();let ok=0,fail=0,net=false,err=null;
+try{for(const k of await idbKeys('pending:')){const p=await idbGet(k);if(!p)continue;const r=await syncSheet(p.sheetId,p.comps||[]);if(r.ok)ok+=r.n||0;else{fail++;if(r.net)net=true;else err=r.error}}}finally{SYNCING=false}return{ok,fail,net,err}}
+async function startOffline(){const id=await idbGet('identity');if(id&&id.role==='teacher'){OFFLINE=true;return openRole('teacher',id.ctx)}login('No internet connection. Connect once, open your classes, and they will be saved for offline use.')}
+
+async function fetchHome(c){
+const[tm,as,cq]=await Promise.all([db.from('terms').select('id,name,closed,academic_sessions(name,is_current)').eq('school_id',c.sid).eq('closed',false),
+db.from('teacher_assignments').select('id,section_id,subject_id,sections(name,classes(name)),subjects(name)').eq('teacher_id',c.uid),
+db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid)]);
+const bad=[tm,as].find(x=>x.error);if(bad)return{error:bad.error};
+const T=(tm.data||[]).filter(t=>t.academic_sessions&&t.academic_sessions.is_current).sort((a,b)=>a.name.localeCompare(b.name))[0]||null,list=as.data||[];
+let sheets=[];if(T&&list.length){const r=await db.from('score_sheets').select('section_id,subject_id,status').eq('term_id',T.id);if(r.error)return{error:r.error};sheets=r.data||[]}
+return{T,list,sheets,myArms:cq.error?[]:(cq.data||[])}}
+
 async function teacherHome(c){
-const[tm,as]=await Promise.all([
-db.from('terms').select('id,name,closed,academic_sessions(name,is_current)').eq('school_id',c.sid).eq('closed',false),
-db.from('teacher_assignments').select('id,section_id,subject_id,sections(name,classes(name)),subjects(name)').eq('teacher_id',c.uid)]);
-const bad=[tm,as].find(x=>x.error);
-if(bad)return view(`<div class="err">Could not load: ${esc(bad.error.message)}</div>`,barHtml(c.name,'Teacher'));
-const term=(tm.data||[]).find(t=>t.academic_sessions&&t.academic_sessions.is_current&&(t.is_current!==false));
-const cur=(tm.data||[]).filter(t=>t.academic_sessions&&t.academic_sessions.is_current).sort((a,b)=>a.name.localeCompare(b.name))[0];
-const T=cur||term;
-const list=as.data||[];
-const ctq=await db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid),myArms=ctq.error?[]:(ctq.data||[]);
-let sheets=[];if(T&&list.length){const r=await db.from('score_sheets').select('section_id,subject_id,status').eq('term_id',T.id);sheets=r.data||[]}
-const lbl=a=>(a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'Class')+' · '+(a.subjects?a.subjects.name:'Subject');
+const bar=barHtml(c.name,'Teacher');let h=await fetchHome(c),off=false;
+if(h.error){if(isNet(h.error)){h=await idbGet('home:'+c.uid);off=true}else return view(`<div class="err">Could not load: ${esc(h.error.message)}</div>`,bar)}
+if(!h){OFFLINE=true;return view(`<h1>My classes</h1><div class="warn"><b>No internet connection</b> and nothing is saved on this phone yet. Connect once and open your classes. After that you can work offline.</div>`,bar)}
+OFFLINE=off;if(!off)await idbSet('home:'+c.uid,Object.assign({},h,{savedAt:Date.now()}));
+const{T,list,sheets,myArms}=h,pc=await pendingCount(),lbl=a=>(a.sections&&a.sections.classes?a.sections.classes.name+' '+a.sections.name:'Class')+' · '+(a.subjects?a.subjects.name:'Subject');
 view(`<h1>My classes</h1><p class="muted" style="margin:0 0 10px">${esc(c.uname)} · ${esc(c.name)}${T?`<br>${esc(T.academic_sessions.name)} · ${esc(T.name)}`:''}</p>
+${off?'<div class="warn"><b>Offline.</b> You can still enter scores. They are saved on this phone and sent when the internet returns.</div>':''}
 ${!T?'<div class="warn">No current term yet. Ask the School Admin to set up the session and terms.</div>':!list.length?'<div class="warn">No classes assigned to you yet. Ask the School Admin to assign your classes and subjects.</div>':
 list.map((a,i)=>{const sh=sheets.find(x=>x.section_id===a.section_id&&x.subject_id===a.subject_id),p=SHEET_ST[sh?sh.status:'draft'];
 return`<button class="menu" data-i="${i}"><span><b>${esc(lbl(a))}</b><small>${sh?p[0]:'Not started'}</small></span><span class="go">${sh&&!['draft','returned'].includes(sh.status)?'View':'Enter scores'}</span></button>`}).join('')}
+<div id="m" class="ok" hidden role="status"></div>
+${!off&&T&&list.length?'<button class="s" id="dl" style="width:100%;margin-bottom:8px">Save all my classes for offline use</button>':''}
+${pc?`<button class="s" id="sn" style="width:100%;margin-bottom:8px">${pc} score row${pc>1?'s':''} waiting to sync · Sync now</button>`:''}
 ${myArms.length?`<button class="menu" id="gm"><span><b>Attendance and comments</b><small>You are class teacher of ${esc(myArms.map(x=>(x.classes?x.classes.name:'')+' '+x.name).join(', '))}</small></span><span class="go">Open</span></button>`:''}
-<div class="card"><p class="muted" style="margin:0">You need an internet connection to enter scores. Offline entry is planned for a later phase.</p></div>`,barHtml(c.name,'Teacher'));wireOut();
+${myArms.length&&!off?menu('gp','Student photos','Take passport photos for your class arm'):''}
+<div class="card"><p class="muted" style="margin:0">Scores are saved on this phone first, then sent to the school. Submitting for review needs the internet. Logging out deletes the copy on this phone.</p></div>`,bar);wireOut();
 document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>teacherSheet(c,T,list[+b.dataset.i],lbl(list[+b.dataset.i])));
-if($('gm'))$('gm').onclick=()=>remarks(c);
-if(NAV&&myArms.length){NAV.more=[{k:'remarks',t:'remarks',go:()=>remarks(c)}];renderShell()}}
+if($('gm'))$('gm').onclick=()=>remarks(c);if($('gp'))$('gp').onclick=()=>photos(c,'teacher');
+if(NAV&&myArms.length){NAV.more=[{k:'remarks',t:'remarks',go:()=>remarks(c)},{k:'photos',t:'photos',go:()=>photos(c,'teacher')}];renderShell()}
+if($('dl'))$('dl').onclick=async()=>{busy($('dl'),true,'Save all my classes for offline use');let ok=0,bad=0;for(const a of list){const f=await fetchSnapshot(c,T,a,lbl(a));if(f.error)bad++;else{await idbSet(`sheet:${T.id}:${a.section_id}:${a.subject_id}`,f.snap);ok++}}
+busy($('dl'),false,'Save all my classes for offline use');msg('m',bad?`${ok} saved, ${bad} could not be saved. Check your connection and try again.`:`${ok} class${ok>1?'es':''} saved on this phone. You can now work offline.`,bad?'err':'ok')};
+if($('sn'))$('sn').onclick=async()=>{busy($('sn'),true);const r=await syncAll();if(r.net)msg('m','No internet connection. Your scores stay on this phone.','warn');else if(r.fail)msg('m','Some scores could not be sent: '+friendly(r.err),'err');else return teacherHome(c)};
+if(!off&&pc&&Date.now()-LASTSYNC>10000)syncAll().then(r=>{if(r.ok)teacherHome(c)})}
 
-async function teacherSheet(c,term,a,label,note){
-const o=await db.rpc('open_sheet',{p_term:term.id,p_section:a.section_id,p_subject:a.subject_id});
-const back=`<button class="l" id="bk">← My classes</button>`,fail=m=>{view(back+`<h1>${esc(label)}</h1><div class="err">${esc(m)}</div>`,barHtml(c.name,'Teacher'));wireOut();$('bk').onclick=()=>teacherHome(c)};
-if(o.error)return fail(friendly(o.error));
-const sid=o.data;
-const[sh,cm,gb,st,en]=await Promise.all([
-db.from('score_sheets').select('id,status,review_note').eq('id',sid).single(),
+// download one class sheet (students, saved scores, score settings) so it can be used offline
+async function fetchSnapshot(c,term,a,label){
+const o=await db.rpc('open_sheet',{p_term:term.id,p_section:a.section_id,p_subject:a.subject_id});if(o.error)return{error:o.error};const sid=o.data;
+const[sh,cm,gb,st,en]=await Promise.all([db.from('score_sheets').select('id,status,review_note').eq('id',sid).single(),
 db.from('assessment_components').select('key,name,max_score').eq('school_id',c.sid).order('sort'),
 db.from('grade_bands').select('min_score,grade').eq('school_id',c.sid),
 db.from('students').select('id,admission_no,full_name').eq('section_id',a.section_id).eq('status','enrolled').order('full_name'),
 db.from('score_entries').select('student_id,marks').eq('sheet_id',sid)]);
-const e0=[sh,cm,gb,st,en].find(x=>x.error);if(e0)return fail(e0.error.message);
-const comps=cm.data||[],bands=gb.data||[],stu=st.data||[],status=sh.data.status,editable=['draft','returned'].includes(status);
+const e0=[sh,cm,gb,st,en].find(x=>x.error);if(e0)return{error:e0.error};
+const M={};(st.data||[]).forEach(x=>{M[x.id]={}});(en.data||[]).forEach(x=>{if(M[x.student_id])Object.entries(x.marks||{}).forEach(([k,v])=>{M[x.student_id][k]=String(v)})});
+return{snap:{sid,status:sh.data.status,note:sh.data.review_note,comps:cm.data||[],bands:gb.data||[],stu:st.data||[],M,label,savedAt:Date.now()}}}
+
+async function teacherSheet(c,term,a,label,note){
+const bar=barHtml(c.name,'Teacher'),back=`<button class="l" id="bk">← My classes</button>`,fail=m=>{view(back+`<h1>${esc(label)}</h1><div class="err">${esc(m)}</div>`,bar);wireOut();$('bk').onclick=()=>teacherHome(c)};
+const key=`sheet:${term.id}:${a.section_id}:${a.subject_id}`;let snap,off=false;const f=await fetchSnapshot(c,term,a,label);
+if(f.error){if(isNet(f.error)){snap=await idbGet(key);off=true;OFFLINE=true;if(!snap)return fail('This class is not saved on this phone yet. Connect to the internet once and open it. After that it will work offline.')}else return fail(friendly(f.error))}
+else{snap=f.snap;OFFLINE=false;await idbSet(key,snap)}
+const sid=snap.sid,comps=snap.comps||[],bands=snap.bands||[],stu=snap.stu||[],status=snap.status,editable=['draft','returned'].includes(status);
 if(!comps.length)return fail('Score settings are not set yet. Ask the School Admin (Set up school, section 5).');
 if(!stu.length)return fail('There are no students in this class yet.');
-const M={};stu.forEach(x=>M[x.id]={});(en.data||[]).forEach(x=>{if(M[x.student_id])Object.entries(x.marks||{}).forEach(([k,v])=>{M[x.student_id][k]=String(v)})});
+const M={};stu.forEach(x=>{M[x.id]=Object.assign({},(snap.M||{})[x.id]||{})});
+const pk='pending:'+sid,pend0=(await idbGet(pk))||{studentMarks:{}},hasPend=Object.keys(pend0.studentMarks).length>0;
+Object.entries(pend0.studentMarks).forEach(([id,e])=>{if(M[id])M[id]=Object.assign({},e.marks)});
 const SS=SHEET_ST[status],maxAll=comps.reduce((t,k)=>t+Number(k.max_score),0);
 const msgBy={submitted:'Submitted. The examination officer will review it. You cannot edit now.',under_review:'Under review. You cannot edit now.',approved:'Approved. Results are locked.',published:'Published. Results are locked.'};
 view(back+`<h1>${esc(label)}</h1><p class="muted" style="margin:0 0 6px">${esc(term.academic_sessions.name)} · ${esc(term.name)}</p>
-${note?`<div class="ok">${esc(note)}</div>`:''}${status==='returned'&&sh.data.review_note?`<div class="warn"><b>Returned for correction:</b> ${esc(sh.data.review_note)}</div>`:''}${msgBy[status]?`<div class="warn">${msgBy[status]}</div>`:''}
-<div class="stat"><span id="cn"></span><span class="pill ${SS[1]}" id="sv">${editable?'Saved':SS[0]}</span></div>
+${off?`<div class="warn"><b>Offline.</b> Showing the copy saved on this phone${snap.savedAt?' ('+new Date(snap.savedAt).toLocaleString()+')':''}. Your scores are saved here and sent when the internet returns.</div>`:''}
+${note?`<div class="ok">${esc(note)}</div>`:''}${status==='returned'&&snap.note?`<div class="warn"><b>Returned for correction:</b> ${esc(snap.note)}</div>`:''}${msgBy[status]?`<div class="warn">${msgBy[status]}</div>`:''}
+<div class="stat"><span id="cn"></span><span class="pill ${SS[1]}" id="sv">${editable?(hasPend?'Pending Sync':'Synced'):SS[0]}</span></div>
 <div class="wrap"><table class="sheet" style="min-width:${180+comps.length*80}px"><thead><tr><th>Student</th>${comps.map(k=>`<th>${esc(k.name)}<br><small>/${k.max_score}</small></th>`).join('')}<th>Total<br><small>/${maxAll}</small></th><th>Grade</th><th>Pos.</th></tr></thead>
 <tbody>${stu.map(x=>`<tr data-s="${x.id}"><td>${esc(x.full_name)}<br><small class="muted">${esc(x.admission_no)}</small></td>${comps.map(k=>`<td><input class="sc" inputmode="decimal" autocomplete="off" data-k="${k.key}" value="${esc(M[x.id][k.key]??'')}" ${editable?'':'disabled'} aria-label="${esc(x.full_name)} ${esc(k.name)}"></td>`).join('')}<td class="tt"><b></b></td><td class="gg"></td><td class="pp"></td></tr>`).join('')}</tbody></table></div>
-<div id="m" class="err" hidden role="alert"></div>${editable?'<button class="b" id="sb">Submit for review</button><p class="muted" style="margin:6px 0 0">Scores save automatically. Submit when every student has every score.</p>':''}`,barHtml(c.name,'Teacher'));wireOut();
-$('bk').onclick=()=>teacherHome(c);
-const dirty=new Set();let timer=null,retry=null,inflight=Promise.resolve();
+<div id="m" class="err" hidden role="alert"></div>${editable?'<button class="b" id="sb">Submit for review</button><p class="muted" style="margin:6px 0 0">Scores save on this phone as you type and are sent when there is internet. Submit when every student has every score.</p>':''}`,bar);wireOut();
+$('bk').onclick=()=>{clearTimeout(timer);teacherHome(c)};
+let timer=null,retry=null,q=Promise.resolve();const enq=fn=>{q=q.then(fn).catch(()=>{});return q};
 function calc(){const R=stu.map(x=>rowCalc(comps,M[x.id])),pos=rankPos(R.map(r=>r.total));let done=0,anyBad=false;
 R.forEach((r,i)=>{const tr=document.querySelector(`tr[data-s="${stu[i].id}"]`);if(!tr)return;if(r.total!==null)done++;if(r.bad.length)anyBad=true;
 tr.querySelectorAll('input.sc').forEach(inp=>inp.classList.toggle('bad',r.bad.includes(inp.dataset.k)));
 tr.querySelector('.tt b').textContent=r.total===null?'–':r.total;tr.querySelector('.gg').textContent=r.total===null?'–':gradeOf(r.total,bands);tr.querySelector('.pp').textContent=ordn(pos[i])});
 $('cn').textContent=`${done} of ${stu.length} complete`;if($('sb'))$('sb').disabled=!(done===stu.length&&!anyBad);return{R,done,anyBad}}
 const setSv=(t,cls)=>{const e=$('sv');if(e){e.textContent=t;e.className='pill '+(cls||'')}};
-function flush(){clearTimeout(timer);const ids=[...dirty],rows=[];
-ids.forEach(id=>{const r=rowCalc(comps,M[id]);if(r.bad.length)return;const marks={};comps.forEach(k=>{const v=M[id][k.key];if(v!==undefined&&String(v).trim()!=='')marks[k.key]=Number(String(v).replace(',','.'))});rows.push({student_id:id,marks})});
-if(!rows.length){if(ids.length)setSv('Fix the red scores to save','x');return inflight}
-setSv('Saving…','p');
-inflight=inflight.then(async()=>{const x=await db.rpc('save_scores',{p_sheet:sid,p_rows:rows});
-if(x.error){setSv('Not saved','x');msg('m',friendly(x.error));clearTimeout(retry);retry=setTimeout(flush,6000);return}
-msg('m','');rows.forEach(r=>dirty.delete(r.student_id));setSv(dirty.size?'Saving…':'Saved','')});return inflight}
-if(editable){window.onbeforeunload=()=>dirty.size?'You have unsaved scores.':undefined;
-$('tb')&&0;document.querySelector('.sheet tbody').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const id=t.closest('tr').dataset.s;M[id][t.dataset.k]=t.value.trim();dirty.add(id);calc();setSv('Saving…','p');clearTimeout(timer);timer=setTimeout(flush,800)});
-$('sb').onclick=async()=>{const k=calc();if(k.anyBad||k.done!==stu.length)return;if(!confirm('Submit these scores for review? You will not be able to edit them unless they are returned.'))return;
-busy($('sb'),true,'Submit for review');await flush();if(dirty.size){busy($('sb'),false,'Submit for review');return msg('m','Some scores are not saved yet. Wait for "Saved" and try again.')}
-const x=await db.rpc('submit_sheet',{p_sheet:sid});if(x.error){busy($('sb'),false,'Submit for review');return msg('m',friendly(x.error))}window.onbeforeunload=null;teacherSheet(c,term,a,label,'Submitted for review.')}}
+const localSave=id=>enq(async()=>{const p=(await idbGet(pk))||{sheetId:sid,label,comps,studentMarks:{}};p.comps=comps;p.label=label;p.snapKey=key;const prev=p.studentMarks[id];p.studentMarks[id]={marks:Object.assign({},M[id]),v:(prev?prev.v:0)+1};await idbSet(pk,p)});
+async function push(){await q;const p=await idbGet(pk);if(!p||!Object.keys(p.studentMarks).length){setSv('Synced');return}
+setSv(OFFLINE?'Pending Sync':'Syncing…','p');const r=await syncSheet(sid,comps);
+if(r.ok){const p2=await idbGet(pk),left=p2&&Object.keys(p2.studentMarks).length;if(r.skipped){setSv('Fix the red scores','x');return}setSv(left?'Pending Sync':'Synced',left?'p':'');msg('m','');return}
+if(r.net){OFFLINE=true;setSv('Pending Sync','p');msg('m','');clearTimeout(retry);retry=setTimeout(push,15000);return}
+setSv('Sync Failed','x');msg('m',friendly(r.error))}
+if(editable){window.onbeforeunload=()=>undefined;
+document.querySelector('.sheet tbody').addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;const id=t.closest('tr').dataset.s;M[id][t.dataset.k]=t.value.trim();calc();setSv('Saved on Device','p');localSave(id);clearTimeout(timer);timer=setTimeout(push,800)});
+$('sb').onclick=async()=>{const k=calc();if(k.anyBad||k.done!==stu.length)return;
+if(OFFLINE)return msg('m','You are offline. Connect to the internet to submit. Your scores are safe on this phone.');
+if(!confirm('Submit these scores for review? You will not be able to edit them unless they are returned.'))return;
+busy($('sb'),true,'Submit for review');await q;const r=await syncSheet(sid,comps);
+if(!r.ok||r.skipped){busy($('sb'),false,'Submit for review');return msg('m',r.ok?'Fix the red scores first.':(r.net?'No internet connection. Try again when you are online.':friendly(r.error)))}
+const left=await idbGet(pk);if(left&&Object.keys(left.studentMarks).length){busy($('sb'),false,'Submit for review');return msg('m','Some scores are not sent yet. Wait for "Synced" and try again.')}
+const x=await db.rpc('submit_sheet',{p_sheet:sid});if(x.error){busy($('sb'),false,'Submit for review');return msg('m',isNet(x.error)?'No internet connection. Try again when you are online.':friendly(x.error))}
+window.onbeforeunload=null;teacherSheet(c,term,a,label,'Submitted for review.')};
+if(hasPend&&!off)push()}
 calc()}
-
 
 // ===== Examination Officer: review score sheets =====
 async function getTerm(sid){const r=await db.from('terms').select('id,name,closed,academic_sessions(name,is_current)').eq('school_id',sid).eq('closed',false);
@@ -716,16 +763,16 @@ function reportCardHtml(o){
 const sc=o.school||{},st=o.stu,sm=st.summary,pos=sm&&[1,2,3].includes(sm.position)?sm.position:0,th=RCT[pos],comps=o.components||[],ini=initials(sc.name);
 const next=o.term&&o.term.next_resumption?new Date(o.term.next_resumption).toLocaleDateString():'To be announced';
 const od=o.term&&o.term.days_opened!=null?o.term.days_opened:'',dp=st.days_present!=null?st.days_present:'',ab=(od!==''&&dp!=='')?od-dp:'';
-const crest=`<div class="rcc" style="background:#0B1F4B;color:#FFFFFF;border-color:#C9A227">${esc(ini)}</div>`;
+const br=o.brand||{};const crest=br.logoData?`<div class="rcc" style="background:#FFFFFF;border-color:#C9A227;overflow:hidden"><img src="${br.logoData}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`:`<div class="rcc" style="background:${br.color||'#0B1F4B'};color:#FFFFFF;border-color:#C9A227">${esc(ini)}</div>`;
 const right=pos?`<div class="rcm" style="background:${th.sb};border-color:${th.sr};color:${th.st}"><b>${th.sl[0]}</b><span>${th.sl[1]}</span></div>`:crest;
 const bands=[...(o.bands||[])].sort((a,b)=>b.min_score-a.min_score),key=bands.map((b,i)=>`<div><b style="color:${GCOL[b.grade]||'#0F172A'}">${esc(b.grade)}</b> ${b.min_score}–${i===0?100:Number(bands[i-1].min_score)-1} ${esc(b.remark||'')}</div>`).join('')||'<div>Not available</div>';
 const bio=[['Name',st.name],['Admission No.',st.adm],['Class',o.cls||''],['Gender',st.gender||''],['Session',o.term?o.term.session:''],['Term',o.term?o.term.term:''],['Position in class',sm?ordn(sm.position)+' of '+sm.size:'–'],['Average',sm?sm.average+'%':'–']];
 const thStyle=pos?`background:${th.th};color:${th.tt}`:`background:${th.th};color:${th.tt};border-color:#A7F3D0`;
 return`<div class="rcpage" style="border:3px solid ${th.o};padding:4px"><div class="rci" style="border:1px solid ${th.i}">
 <i class="cb tl" style="border-color:${th.o}"></i><i class="cb tr" style="border-color:${th.o}"></i><i class="cb bl" style="border-color:${th.o}"></i><i class="cb br" style="border-color:${th.o}"></i>
-<div class="rch" style="background:${th.hb};color:${th.ht};border-bottom:3px double ${th.rule}">${crest}<div class="rcn"><b>${esc((sc.name||'').toUpperCase())}</b><div style="color:${th.hs}">${esc(sc.address||'')}</div><div style="color:${th.hs}">${esc([sc.phone,sc.email].filter(Boolean).join(' · '))}</div></div>${right}</div>
+<div class="rch" style="background:${th.hb};color:${th.ht};border-bottom:3px double ${th.rule}">${crest}<div class="rcn"><b>${esc((sc.name||'').toUpperCase())}</b><div style="color:${th.hs}">${esc(sc.address||'')}</div><div style="color:${th.hs}">${esc([sc.phone,sc.email].filter(Boolean).join(' · '))}</div>${br.motto?`<div style="font-style:italic;color:${th.hs}">“${esc(br.motto)}”</div>`:''}</div>${right}</div>
 <div class="rcrib" style="background:${th.rb};border:1px solid ${th.rbo};color:${th.rt}">TERMINAL REPORT CARD${o.term?' · '+esc(o.term.session)+' · '+esc(o.term.term):''}</div>
-<div class="rcrow"><div class="rcbio">${bio.map(x=>`<div><span>${x[0]}:</span><b>${esc(x[1])}</b></div>`).join('')}</div><div class="rcph">PASSPORT<br>PHOTO</div></div>
+<div class="rcrow"><div class="rcbio">${bio.map(x=>`<div><span>${x[0]}:</span><b>${esc(x[1])}</b></div>`).join('')}</div><div class="rcph"${o.photo?' style="padding:0;overflow:hidden"':''}>${o.photo?`<img src="${o.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:'PASSPORT<br>PHOTO'}</div></div>
 <table class="rct"><thead><tr><th style="${thStyle}">S/N</th><th style="${thStyle}">Subject</th>${comps.map(k=>`<th style="${thStyle}">${esc(k.name)}<br>/${k.max}</th>`).join('')}<th style="${thStyle}">Total</th><th style="${thStyle}">Grade</th><th style="${thStyle}">Pos.</th><th style="${thStyle}">Remark</th><th style="${thStyle}">Class avg.</th></tr></thead>
 <tbody>${st.rows.map((r,i)=>`<tr style="background:${i%2?th.alt:'#FFFFFF'}"><td>${i+1}</td><td>${esc(r.subject)}</td>${comps.map(k=>`<td>${esc(r.marks&&r.marks[k.key]!==undefined?r.marks[k.key]:'–')}</td>`).join('')}<td><b>${r.total===null?'–':r.total}</b></td><td><b style="color:${GCOL[r.grade]||'#0F172A'}">${esc(r.grade||'–')}</b></td><td>${r.position?ordn(r.position):'–'}</td><td>${esc(r.remark||'')}</td><td>${r.class_avg??'–'}</td></tr>`).join('')}</tbody></table>
 ${sm?`<div class="rcsum" style="background:${th.alt};color:${th.ac}">Total score: ${sm.total} &nbsp;·&nbsp; Average: ${sm.average}% &nbsp;·&nbsp; Position: ${ordn(sm.position)} of ${sm.size}</div>`:''}
@@ -751,12 +798,14 @@ $('go').onclick=async()=>{busy($('go'),true,'Show report cards');const r=await d
 if(r.error)return msg('m',r.error.message&&/does not exist/i.test(r.error.message)?'The database update 0008 has not been run yet.':friendly(r.error));
 const d=r.data,S=d.students||[];if(!S.length)return msg('m','No published results for this class yet. Publish the score sheets first.');
 const bn=await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',c.sid),bands=bn.data||[];
-const pages=S.map(stu=>reportCardHtml({school:d.school,cls:d.class,term:d.term,components:d.components,bands,stu}));
+const[brand,ph]=await loadArt(c.sid,S.map(x=>x.id));
+const pages=S.map(stu=>reportCardHtml({school:d.school,cls:d.class,term:d.term,components:d.components,bands,brand,photo:ph[stu.id]||'',stu}));
 showCards(c,bar,'Report cards',d.class+' report cards',pages,()=>reportCards(c))}}
 
 async function parentReport(c,ch,t){
 const bar=barHtml('EduSchool','Parent'),bn=ch.school_id?await db.from('grade_bands').select('min_score,grade,remark').eq('school_id',ch.school_id):{data:[]},bands=bn.data||[];
-showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary,days_present:t.days_present,class_comment:t.class_comment,head_comment:t.head_comment}})],()=>parentChild(c,ch))}
+const[brand,ph]=ch.school_id?await loadArt(ch.school_id,[ch.id]):[{},{}];
+showCards(c,bar,'Results','Report card',[reportCardHtml({school:{name:ch.school,address:ch.school_address,phone:ch.school_phone,email:ch.school_email},cls:ch.class,term:t,components:t.components,bands,brand,photo:ph[ch.id]||'',stu:{name:ch.name,adm:ch.admission_no,gender:ch.gender,rows:t.rows,summary:t.summary,days_present:t.days_present,class_comment:t.class_comment,head_comment:t.head_comment}})],()=>parentChild(c,ch))}
 
 
 function ctCard(so,tr,cts,tn){const nm={};(cts&&cts.data||[]).forEach(x=>{const t=tr.data.find(y=>y.user_id===x.class_teacher_id);if(t)nm[x.id]=tn(t)});
@@ -800,10 +849,85 @@ if(!rows.length)return msg('m','Nothing changed.');
 busy($('sv'),true,'Save');const x=await db.rpc('save_remarks',{p_term:g.term.id,p_rows:rows});busy($('sv'),false,'Save');
 if(x.error)return msg('m',friendly(x.error));remarks(c,`${rows.length} student${rows.length>1?'s':''} saved.`,sel)}}
 
+
+// ===== Photos and school identity (private bucket, signed URLs) =====
+const BUCKET='school-files',DATC=new Map();
+async function toJpeg(file,w,h,cover){
+let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>no(new Error('This file is not a picture.'));im.src=u})}
+const sw=bmp.width,sh=bmp.height;if(!sw||!sh)throw new Error('This file is not a picture.');
+const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#FFFFFF';x.fillRect(0,0,w,h);
+const k=cover?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh),dw=sw*k,dh=sh*k;x.drawImage(bmp,(w-dw)/2,cover?(h-dh)*0.3:(h-dh)/2,dw,dh);
+for(const q of [.8,.7,.6,.5,.4,.3]){const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',q));if(b&&b.size<=307200)return b}
+throw new Error('The picture is too large even after shrinking. Try another picture.')}
+async function fileData(paths){
+const need=[...new Set(paths)].filter(p=>p&&!DATC.has(p));
+if(need.length){const r=await db.storage.from(BUCKET).createSignedUrls(need,600);
+await Promise.all((r.data||[]).map(async it=>{if(it.error||!it.signedUrl){DATC.set(it.path,'');return}
+try{const b=await(await fetch(it.signedUrl)).blob();DATC.set(it.path,await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok('');f.readAsDataURL(b)}))}catch(e){}}))}
+const o={};paths.forEach(p=>{o[p]=DATC.get(p)||''});return o}
+async function loadArt(sid,ids){
+let brand={};try{const r=await db.rpc('school_brand',{p_school:sid});if(!r.error&&r.data)brand=r.data}catch(e){}
+const lp=sid+'/crest.jpg',paths=ids.map(i=>sid+'/students/'+i+'.jpg');let D={};
+try{D=await fileData((brand.logo?[lp]:[]).concat(paths))}catch(e){}
+if(brand.logo)brand.logoData=D[lp]||'';
+const ph={};ids.forEach((i,n)=>{ph[i]=D[paths[n]]||''});return[brand,ph]}
+function pickFile(capture){return new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept='image/*';if(capture)i.setAttribute('capture',capture);i.onchange=()=>ok(i.files&&i.files[0]||null);i.oncancel=()=>ok(null);i.click()})}
+async function photos(c,mode,pick,note){
+const admin=mode==='admin',bar=barHtml(c.name,admin?'School Admin':'Teacher'),goBack=()=>admin?adminHome(c):teacherHome(c);
+const head=`<button class="l" id="bk">← Back</button><h1>Student photos</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=goBack};
+const ar=admin?await secOptions(c):await db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid);
+if(ar.error)return out(`<div class="err">${esc(friendly(ar.error))}</div>`);
+const arms=admin?ar.data:(ar.data||[]).map(x=>({id:x.id,label:(x.classes?x.classes.name:'')+' '+x.name}));
+if(!arms.length)return out(admin?'<div class="warn">Set up classes and class arms first.</div>':'<div class="warn">Only a class teacher can add student photos. Ask the School Admin to make you the class teacher of a class arm.</div>');
+const sel=pick&&arms.some(a=>a.id===pick)?pick:arms[0].id;
+const st=await db.from('students').select('id,full_name,admission_no,photo_path').eq('section_id',sel).eq('status','enrolled').order('full_name');
+if(st.error)return out(`<div class="err">${esc(friendly(st.error))}</div>`);
+const S=st.data||[];let P={};try{P=await fileData(S.filter(x=>x.photo_path).map(x=>x.photo_path))}catch(e){}
+const bx='style="width:auto;min-height:44px;padding:0 14px"';
+out(`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div><div class="card"><label for="sa" style="margin-top:0">Class and arm</label><select id="sa">${arms.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.label)}</option>`).join('')}</select><p class="muted" style="margin:8px 0 0">Photos are resized on your phone (about 400×500, under 300 KB). Photos are optional.</p></div>
+${S.length?S.map(x=>`<div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:60px;height:75px;flex:none;border:2px solid #CBD5E1;border-radius:8px;overflow:hidden;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#475569;font-weight:700">${P[x.photo_path]?`<img src="${P[x.photo_path]}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(initials(x.full_name))}</div><div style="flex:1;min-width:0"><b>${esc(x.full_name)}</b><br><span class="muted">${esc(x.admission_no)}</span><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="s" ${bx} data-cam="${x.id}">Camera</button><button class="s" ${bx} data-gal="${x.id}">Gallery</button>${x.photo_path?`<button class="s" ${bx} data-del="${x.id}">Remove</button>`:''}</div></div></div>`).join(''):'<div class="warn">There are no students in this class arm.</div>'}`);
+$('sa').onchange=()=>photos(c,mode,$('sa').value);
+const up=async(id,f,btn)=>{if(!f)return;const t=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';
+try{const blob=await toJpeg(f,400,500,true),pth=c.sid+'/students/'+id+'.jpg';
+const r=await db.storage.from(BUCKET).upload(pth,blob,{upsert:true,contentType:'image/jpeg'});if(r.error)throw r.error;DATC.delete(pth);
+const x=await db.rpc('set_student_photo',{p_student:id,p_has:true});if(x.error)throw x.error;photos(c,mode,sel,'Photo saved.')}
+catch(e){btn.disabled=false;btn.textContent=t;msg('m',/bucket|not found|does not exist/i.test(e.message||'')?'The database update 0011 has not been run yet.':friendly(e))}};
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=async()=>up(b.dataset.cam,await pickFile('environment'),b));
+document.querySelectorAll('[data-gal]').forEach(b=>b.onclick=async()=>up(b.dataset.gal,await pickFile(),b));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('Remove this photo?'))return;b.disabled=true;
+const pth=c.sid+'/students/'+b.dataset.del+'.jpg';const r=await db.storage.from(BUCKET).remove([pth]);DATC.delete(pth);
+const x=await db.rpc('set_student_photo',{p_student:b.dataset.del,p_has:false});
+if(r.error||x.error){b.disabled=false;return msg('m',friendly(r.error||x.error))}photos(c,mode,sel,'Photo removed.')})}
+async function branding(c,note){
+const bar=barHtml(c.name,'School Admin'),head=`<button class="l" id="bk">← Back</button><h1>School identity</h1>`;
+const r=await db.from('schools').select('motto,primary_color,logo_path').eq('id',c.sid).single();
+const out=h=>{view(head+h,bar);wireOut();$('bk').onclick=()=>adminHome(c)};
+if(r.error)return out(`<div class="err">${esc(friendly(r.error))}</div><p class="muted">If this says a column does not exist, the database update 0011 has not been run yet.</p>`);
+let D={};if(r.data.logo_path){try{D=await fileData([r.data.logo_path])}catch(e){}}
+const col=(r.data.primary_color&&r.data.primary_color.toUpperCase()!=='#15345B')?r.data.primary_color:'#0B1F4B',logo=r.data.logo_path?D[r.data.logo_path]:'';
+let newFile=null,rmLogo=false;
+out(`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div><div class="card">
+<label style="margin-top:0">School crest / logo</label><div style="display:flex;gap:12px;align-items:center"><div id="pv" style="width:72px;height:72px;flex:none;border:2px solid #CBD5E1;border-radius:50%;overflow:hidden;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#475569;font-weight:700">${logo?`<img src="${logo}" alt="" style="width:100%;height:100%;object-fit:contain">`:esc(initials(c.name))}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="s" id="pc" style="width:auto;min-height:44px;padding:0 14px">Choose picture</button>${logo?'<button class="s" id="rc" style="width:auto;min-height:44px;padding:0 14px">Remove crest</button>':''}</div></div>
+<label for="mo">Motto</label><input id="mo" maxlength="120" value="${esc(r.data.motto||'')}" placeholder="e.g. Knowledge and Service">
+<label for="co">School colour</label><input id="co" type="color" value="${esc(col)}" style="height:48px;padding:4px">
+<p class="muted" style="margin:8px 0 0">The crest and motto appear on report cards. The colour is used for the crest circle when there is no picture, and later on ID and exam cards.</p>
+<button class="b" id="sv">Save</button></div>`);
+$('pc').onclick=async()=>{const f=await pickFile();if(!f)return;try{const b=await toJpeg(f,400,400,false);newFile=b;rmLogo=false;$('pv').innerHTML=`<img src="${URL.createObjectURL(b)}" alt="" style="width:100%;height:100%;object-fit:contain">`}catch(e){msg('m',friendly(e))}};
+if($('rc'))$('rc').onclick=()=>{if(!confirm('Remove the crest?'))return;rmLogo=true;newFile=null;$('pv').textContent=initials(c.name)};
+$('sv').onclick=async()=>{busy($('sv'),true,'Save');try{const pth=c.sid+'/crest.jpg';let lg=null;
+if(newFile){const u=await db.storage.from(BUCKET).upload(pth,newFile,{upsert:true,contentType:'image/jpeg'});if(u.error)throw u.error;DATC.delete(pth);lg=true}
+else if(rmLogo){const d=await db.storage.from(BUCKET).remove([pth]);if(d.error)throw d.error;DATC.delete(pth);lg=false}
+const x=await db.rpc('set_school_branding',{p_school:c.sid,p_motto:$('mo').value.trim(),p_color:$('co').value,p_logo:lg});if(x.error)throw x.error;branding(c,'School identity saved.')}
+catch(e){busy($('sv'),false,'Save');msg('m',/bucket|does not exist/i.test(e.message||'')?'The database update 0011 has not been run yet.':friendly(e))}}}
+
 (async function start(){
 if(!db){view(`<div class="err">The app could not load its connection library. Check your internet and reload.</div>`);return}
 db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')recovery()});
-const{data}=await db.auth.getSession();
+const{data}=await db.auth.getSession().catch(()=>({data:null}));
 if(location.hash.includes('type=recovery'))return;
+if(typeof navigator!=='undefined'&&navigator.onLine===false)return startOffline();
 data&&data.session?home():login()})();
+if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof addEventListener==='function')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',()=>{OFFLINE=false;syncAll()});
+if(typeof navigator!=='undefined')setInterval(async()=>{if(navigator.onLine!==false&&(await pendingCount()))syncAll()},30000);
 </script></body></html>
