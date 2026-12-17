@@ -92,6 +92,8 @@ footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);borde
 .num{flex:none;width:36px;height:36px;border-radius:50%;background:#0B1F4B;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.num.ok1{background:#15803D}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick label{display:flex;gap:8px;align-items:center;min-height:48px;margin:0;padding:6px 10px;border:2px solid #CBD5E1;border-radius:12px}.pick label:has(input:checked){border-color:#15803D;background:#DCFCE7;color:#0F172A}
 .shd{display:flex;gap:10px;align-items:center;margin:0 0 8px}
+.rc-modern .cb,.rc-simple .cb{display:none}.rc-modern{border-radius:14px}.rc-modern .rci,.rc-simple .rci{border:0!important}.rc-simple{border-width:1px!important}
+.rci,.idc{position:relative}.wm{position:absolute;left:50%;top:54%;width:62%;max-height:60%;object-fit:contain;transform:translate(-50%,-50%);opacity:.09;pointer-events:none;z-index:1;-webkit-print-color-adjust:exact;print-color-adjust:exact}.idq{position:relative;z-index:2;background:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#15345B"/><path d="M13 23Q23 18 32 24V47Q23 41 13 45Z" fill="#fff"/><path d="M51 23Q41 18 32 24V47Q41 41 51 45Z" fill="#159A8A"/><circle cx="32" cy="13" r="3.5" fill="#E8B44C"/></symbol></defs></svg>
 <header id="bar"></header><div class="layout"><aside id="side"></aside><main id="app"><p class="center muted">Loading…</p></main></div><nav id="bnav" aria-label="Main"></nav><div id="drawer" hidden></div>
@@ -304,9 +306,9 @@ const chk=nextS?`<div class="card" style="border-color:#C9A227"><b>${H?'Matakan 
 view(`<h1 style="margin-bottom:2px">${H?'Shafin Shugaba':'School Admin'}</h1><p class="muted" style="margin:0 0 6px">${esc(c.uname)} · ${esc(c.name)}<br><b>${st}</b> ${H?'ɗalibai':'students'} · <b>${cl}</b> ${H?'ajujuwa':'classes'} · <b>${su}</b> ${H?'darussa':'subjects'}</p>
 ${chk}
 ${g('Daily work','Aikin yau da kullum')}<div class="tgrid">${tile('gc','rc','Report cards','Katin sakamako')}${tile('gr','rv','Review results','Duba sakamako')}${tile('gm','at','Attendance and comments','Halarta da sharhi')}${tile('gex','ex','Exam cards','Katin jarrabawa')}</div>
-${g('Students','Ɗalibai')}<div class="tgrid">${tile('ge','ad','Add students','Ƙara ɗalibai')}${tile('gl','st','Students','Ɗalibai')}${tile('gp','ph','Student photos','Hotunan ɗalibai')}${tile('gid','id','ID cards','Katin ɗalibi')}${tile('gpay','rc','Payment','Biyan kuɗi')}${tile('gis','rc','Islamiyya','Islamiyya')}</div>
+${g('Students','Ɗalibai')}<div class="tgrid">${tile('ge','ad','Add students','Ƙara ɗalibai')}${tile('gl','st','Students','Ɗalibai')}${tile('gp','ph','Student photos','Hotunan ɗalibai')}${tile('gid','id','ID cards','Katin ɗalibi')}${tile('gpay','rc','Payment','Biyan kuɗi')}${tile('gis','rc','Islamiyya','Islamiyya')}${tile('gst','rc','Card style','Salon katin')}</div>
 ${g('School','Makaranta')}<div class="tgrid">${tile('gs','se','Set up school','Saita makaranta')}${tile('gt','sf','Staff','Ma’aikata')}${tile('gk','as','Assign teachers','Ba malamai aji')}${tile('gq','pr','Parent requests','Buƙatun iyaye')}${tile('gb','bd','School identity','Alamar makaranta')}${tile('gsg','sg','My signature','Sa hannuna')}${tile('gxp','xp','Export data','Fitar da bayanai')}</div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gpay').onclick=()=>payScreen(c);$('gis').onclick=()=>islamiyya(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c);
+$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gpay').onclick=()=>payScreen(c);$('gis').onclick=()=>islamiyya(c);$('gst').onclick=()=>cardStyle(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c);
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>$(b.dataset.step).click())}
 
 let SOPEN=0;
@@ -864,7 +866,7 @@ const RCT={
 0:{o:'#14532D',i:'#0B1F4B',rule:'#14532D',hb:'#FFFFFF',ht:'#0B1F4B',hs:'#334155',th:'#ECFDF5',tt:'#064E3B',rb:'#ECFDF5',rbo:'#A7F3D0',rt:'#064E3B',alt:'#F8FAFC',ac:'#14532D'}};
 const GCOL={A:'#15803D',B:'#0B1F4B',C:'#1E40AF',D:'#B45309',E:'#B45309',F:'#B91C1C'};
 function reportCardHtml(o){
-const sc=o.school||{},st=o.stu,sm=st.summary,pos=sm&&[1,2,3].includes(sm.position)?sm.position:0,th=RCT[pos],comps=o.components||[],ini=initials(sc.name);
+const sc=o.school||{},st=o.stu,sm=st.summary,pos=sm&&[1,2,3].includes(sm.position)?sm.position:0,th=rcTheme(RCT[pos],o.style,(o.brand||{}).color),comps=o.components||[],ini=initials(sc.name);
 const next=o.term&&o.term.next_resumption?new Date(o.term.next_resumption).toLocaleDateString():'To be announced';
 const od=o.term&&o.term.days_opened!=null?o.term.days_opened:'',dp=st.days_present!=null?st.days_present:'',ab=(od!==''&&dp!=='')?od-dp:'';
 const br=o.brand||{};const crest=br.logoData?`<div class="rcc" style="background:#FFFFFF;border-color:#C9A227;overflow:hidden"><img src="${br.logoData}" alt="" style="width:100%;height:100%;object-fit:contain"></div>`:`<div class="rcc" style="background:${br.color||'#0B1F4B'};color:#FFFFFF;border-color:#C9A227">${esc(ini)}</div>`;
@@ -872,7 +874,7 @@ const right=pos?`<div class="rcm" style="background:${th.sb};border-color:${th.s
 const bands=[...(o.bands||[])].sort((a,b)=>b.min_score-a.min_score),key=bands.map((b,i)=>`<div><b style="color:${GCOL[b.grade]||'#0F172A'}">${esc(b.grade)}</b> ${b.min_score}–${i===0?100:Number(bands[i-1].min_score)-1} ${esc(b.remark||'')}</div>`).join('')||'<div>Not available</div>';
 const bio=[['Name',st.name],['Admission No.',st.adm],['Class',o.cls||''],['Gender',st.gender||''],['Session',o.term?o.term.session:''],['Term',o.term?o.term.term:''],['Position in class',sm&&sm.position?ordn(sm.position)+' of '+sm.size:'–'],['Average',sm?sm.average+'%':'–']];
 const thStyle=pos?`background:${th.th};color:${th.tt}`:`background:${th.th};color:${th.tt};border-color:#A7F3D0`;
-return`<div class="rcpage" style="border:3px solid ${th.o};padding:4px"><div class="rci" style="border:1px solid ${th.i}">
+return`<div class="rcpage rc-${['modern','simple'].includes(o.style)?o.style:'classic'}" style="border:3px solid ${th.o};padding:4px"><div class="rci" style="border:1px solid ${th.i}">${wm(br)}
 <i class="cb tl" style="border-color:${th.o}"></i><i class="cb tr" style="border-color:${th.o}"></i><i class="cb bl" style="border-color:${th.o}"></i><i class="cb br" style="border-color:${th.o}"></i>
 <div class="rch" style="background:${th.hb};color:${th.ht};border-bottom:3px double ${th.rule}">${crest}<div class="rcn"><b>${esc((sc.name||'').toUpperCase())}</b><div style="color:${th.hs}">${esc(sc.address||'')}</div><div style="color:${th.hs}">${esc([sc.phone,sc.email].filter(Boolean).join(' · '))}</div>${br.motto?`<div style="font-style:italic;color:${th.hs}">“${esc(br.motto)}”</div>`:''}</div>${right}</div>
 <div class="rcrib" style="background:${th.rb};border:1px solid ${th.rbo};color:${th.rt}">TERMINAL REPORT CARD${o.tag?' · '+o.tag:''}${o.term?' · '+esc(o.term.session)+' · '+esc(o.term.term):''}</div>
@@ -970,11 +972,12 @@ if(x.error)return msg('m',friendly(x.error));remarks(c,`${rows.length} student${
 // ===== Student ID cards =====
 function idQr(t){const q=qrcode(0,'M');q.addData('EDU-ID:'+t);q.make();return q.createDataURL(6,12)}
 const idDate=d=>String(d).split('-').reverse().join('/');
+const wm=br=>br&&br.logoData?`<img class="wm" src="${br.logoData}" alt="">`:'';
 function idSheets(sc,br,cards,ph){
 const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
 const head=sub=>`<div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">${esc(sub)}</span></div></div>`;
-const front=x=>`<div class="idc">${head('STUDENT IDENTITY CARD')}<div class="idb">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div><b style="font-size:10pt">${esc(x.full_name)}</b><br>Adm. No: <b>${esc(x.admission_no)}</b><br>Class: <b>${esc(x.class)}</b><br>Gender: ${esc(x.gender||'–')}<br>Valid until: <b>${idDate(x.expires_on)}</b></div></div></div>`;
-const back=x=>`<div class="idc">${head(br.motto||'')}<div class="idb"><img class="idq" src="${idQr(x.token)}" alt="QR"><div style="display:flex;flex-direction:column;flex:1">This card is the property of the school. If found, please return it to:<br><b>${esc(sc.address||sc.name||'')}</b><br>${esc(sc.phone||'')}<div style="margin-top:auto;border-top:.3mm solid #0F172A;text-align:center">${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:7mm;max-width:100%;margin:-7.5mm auto 0">`:''}Head’s signature</div></div></div></div>`;
+const front=x=>`<div class="idc">${wm(br)}${head('STUDENT IDENTITY CARD')}<div class="idb">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div><b style="font-size:10pt">${esc(x.full_name)}</b><br>Adm. No: <b>${esc(x.admission_no)}</b><br>Class: <b>${esc(x.class)}</b><br>Gender: ${esc(x.gender||'–')}<br>Valid until: <b>${idDate(x.expires_on)}</b></div></div></div>`;
+const back=x=>`<div class="idc">${wm(br)}${head(br.motto||'')}<div class="idb"><img class="idq" src="${idQr(x.token)}" alt="QR"><div style="display:flex;flex-direction:column;flex:1">This card is the property of the school. If found, please return it to:<br><b>${esc(sc.address||sc.name||'')}</b><br>${esc(sc.phone||'')}<div style="margin-top:auto;border-top:.3mm solid #0F172A;text-align:center">${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:7mm;max-width:100%;margin:-7.5mm auto 0">`:''}Head’s signature</div></div></div></div>`;
 let h='';for(let i=0;i<cards.length;i+=8){const g=cards.slice(i,i+8);
 h+=`<div class="idsheet">${g.map(front).join('')}</div>`;
 // backs: columns swapped so they line up when printed on both sides (flip on long edge)
@@ -1005,7 +1008,7 @@ $('rv').onclick=async()=>{if(!confirm('Cancel this card? A new one will be issue
 const EXINS='1. Bring this card to every paper.\n2. Be seated 15 minutes before the exam starts.\n3. No phones, books or written materials in the hall.\n4. Write your exam number on every answer sheet.\n5. Any form of cheating will be punished.';
 function exSheets(sc,br,d,term,ph){
 const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
-const card=x=>`<div class="idc"><div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">EXAMINATION CARD · ${esc(term)}</span></div></div>
+const card=x=>`<div class="idc">${wm(br)}<div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">EXAMINATION CARD · ${esc(term)}</span></div></div>
 <div style="display:flex;gap:3mm;padding:2mm 3mm">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div>Exam No:<br><b style="font-size:12pt">${esc(x.exam_no)}</b><br><b>${esc(x.full_name)}</b><br>Adm. No: ${esc(x.admission_no)}<br>Class: ${esc(x.class)}</div></div>
 <b style="padding:0 3mm">Subjects</b><ol class="exs">${d.subjects.map(n=>`<li>${esc(n)}</li>`).join('')}</ol><b style="padding:1mm 3mm 0">Instructions</b><div class="exi">${esc(d.instructions||EXINS)}</div>
 <div class="exg"><div>Student’s signature</div><div>${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:8mm;max-width:100%;margin:-8.5mm auto 0">`:''}Principal / Head</div></div></div>`;
@@ -1166,9 +1169,27 @@ if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof addEventListe
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',()=>{OFFLINE=false;syncAll()});
 if(typeof navigator!=='undefined')setInterval(async()=>{if(navigator.onLine!==false&&(await pendingCount()))syncAll()},30000);
 
+// ===== Report card style =====
+function rcTheme(base,style,color){
+if(style!=='modern'&&style!=='simple')return base;
+const col=style==='simple'?'#FFFFFF':/^#[0-9a-f]{6}$/i.test(color||'')?color:'#0B1F4B';
+const n=parseInt(col.slice(1),16),light=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150,tx=light?'#0F172A':'#FFFFFF',ln=style==='simple'?'#0F172A':col;
+return{...base,o:ln,i:ln,hb:col,ht:tx,hs:tx,rule:ln,rb:'#FFFFFF',rbo:ln,rt:'#0F172A',th:col,tt:tx,alt:style==='simple'?'#FFFFFF':'#F1F5F9',ac:'#0F172A'}}
+async function cardStyle(c,pick,colour,note){
+const T=(en,ha)=>LANG==='ha'?ha:en,[p,b]=await Promise.all([db.rpc('school_program',{p_school:c.sid}),db.rpc('school_brand',{p_school:c.sid})]),e=p.error||b.error;
+const br=b.data||{},style=pick||(p.data||{}).style||'classic',col=colour||br.color||'#0B1F4B';
+const sample=reportCardHtml({style,brand:{color:col,motto:br.motto},school:{name:c.name},cls:'Primary 4 A',term:{term:'Term 1',session:'2026/2027'},components:[{key:'e',name:'Exam',max:100}],bands:[{min_score:70,grade:'A',remark:'Excellent'}],
+stu:{name:'Sample Student',adm:'001',gender:'',rows:[{subject:'Mathematics',marks:{e:80},total:80,grade:'A',position:2,remark:'Excellent',class_avg:65}],summary:{total:80,average:80,position:4,size:30}}});
+view(`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Card style','Salon katin')}</h1>${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div>${e?`<div class="err">${esc(friendly(e))}</div>`:`<div class="card"><label for="st1" style="margin-top:0">${T('Style','Salo')}</label><select id="st1">${[['classic',T('Classic (gold)','Na da (zinare)')],['modern',T('Modern (school colour)','Na zamani (launin makaranta)')],['simple',T('Simple (saves ink)','Mai sauƙi (yana rage tawada)')]].map(x=>`<option value="${x[0]}" ${x[0]===style?'selected':''}>${x[1]}</option>`).join('')}</select><label for="co">${T('School colour (Modern style)','Launin makaranta (salon zamani)')}</label><input type="color" id="co" value="${esc(col.toLowerCase())}" style="height:48px;width:100%"><button class="b" id="sv">${T('Save','Adana')}</button></div><div style="zoom:.55;overflow-x:auto">${sample}</div>`}`,barHtml(c.name,'School Admin'));
+$('bk').onclick=()=>adminHome(c);if(e)return;
+$('st1').onchange=$('co').onchange=()=>cardStyle(c,$('st1').value,$('co').value);
+$('sv').onclick=async()=>{const x=await db.rpc('set_card_style',{p_school:c.sid,p_style:$('st1').value});if(x.error)return msg('m',friendly(x.error));
+const y=await db.rpc('set_school_branding',{p_school:c.sid,p_motto:br.motto||null,p_color:$('co').value.toUpperCase(),p_logo:null});if(y.error)return msg('m',friendly(y.error));cardStyle(c,null,null,T('Saved.','An adana.'))}}
+
 // ===== Islamiyya =====
 async function loadProg(sid){try{const r=await db.rpc('school_program',{p_school:sid});return r.data||{}}catch(e){return{}}}
 function progCards(p,all,o){
+o={...o,style:p.style};
 const isl=new Set(p.islamiyya||[]),st=o.stu,part=(rows,k)=>rows.filter(r=>isl.has(r.subject)===k);
 const A=part(st.rows,false),B=part(st.rows,true);
 if(p.program!=='combined'||!B.length)return[reportCardHtml(o)];
