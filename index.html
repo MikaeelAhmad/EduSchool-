@@ -1242,8 +1242,15 @@ const dec=(id,ok)=>{if(confirm(ok?T('Approve this payment? Check your bank first
 document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>dec(b.dataset.ok,true));document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>dec(b.dataset.no,false))}
 
 // ===== Phone back button =====
-const guard=()=>{if($('bk')&&!(history.state&&history.state.g))history.pushState({g:1},'')};
-addEventListener('popstate',()=>{const b=$('bk');if(b){history.pushState({g:1},'');b.click()}else if(!history.state)history.back()});
+// One guard entry is made inside a real tap, so the browser never skips it. Back = go up one screen; on the top screen = leave.
+addEventListener('click',()=>{if(!(history.state&&history.state.g))history.pushState({g:1},'')},true);
+addEventListener('popstate',()=>{
+if(history.state&&history.state.g)return;
+const d=$('drawer'),b=$('bk');
+if(d&&!d.hidden){d.hidden=true;history.forward();return}
+if(b){b.click();history.forward();return}
+if(NAV&&NAVACT!=='home'&&NAV.items[0]){NAVACT='home';renderShell();NAV.items[0].go();history.forward();return}
+history.back()});
 // ===== Show messages next to the button that was tapped =====
 let TAP=null,TOAST=null,TT=0;
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.classList.contains('menu')&&b.id!=='bk')TAP={y:b.getBoundingClientRect().top,at:Date.now(),said:''}},true);
@@ -1256,5 +1263,5 @@ if(TOAST)TOAST.remove();TOAST=document.createElement('div');TOAST.id='toast';TOA
 TOAST.style.cssText='position:fixed;left:12px;right:12px;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.3);border-radius:12px;top:'+Math.max(70,Math.min(TAP.y-10,innerHeight-160))+'px';
 const c=document.createElement('div');c.className=m.className;c.style.margin='0';c.textContent=(m.classList.contains('ok')?'✓ ':'⚠ ')+m.textContent;
 TOAST.appendChild(c);TOAST.onclick=()=>TOAST.remove();document.body.appendChild(TOAST);clearTimeout(TT);TT=setTimeout(()=>TOAST.remove(),4000)}
-new MutationObserver(()=>{guard();toast()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{toast()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 </script></body></html>
