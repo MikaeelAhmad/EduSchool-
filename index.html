@@ -889,7 +889,7 @@ return`<div class="rcpage rc-${['modern','simple'].includes(o.style)?o.style:'cl
 <tbody>${st.rows.map((r,i)=>`${r.hd?`<tr><td colspan="${comps.length+4+(sP?1:0)+(sR?1:0)+(sA?1:0)}"><b>${r.hd}</b></td></tr>`:''}<tr style="background:${i%2?th.alt:'#FFFFFF'}"><td>${i+1}</td><td>${esc(r.subject)}</td>${comps.map(k=>`<td>${esc(r.marks&&r.marks[k.key]!==undefined?r.marks[k.key]:'–')}</td>`).join('')}<td><b>${r.total===null?'–':r.total}</b></td><td><b style="color:${GCOL[r.grade]||'#0F172A'}">${esc(r.grade||'–')}</b></td>${sP?`<td>${r.position?ordn(r.position):'–'}</td>`:''}${sR?`<td>${esc(r.remark||'')}</td>`:''}${sA?`<td>${r.class_avg??'–'}</td>`:''}</tr>`).join('')}</tbody></table>
 ${sm?`<div class="rcsum" style="background:${th.alt};color:${th.ac}">Total score: ${sm.total} &nbsp;·&nbsp; Average: ${sm.average}% ${sP&&sm.position?` &nbsp;·&nbsp; Position: ${ordn(sm.position)} of ${sm.size}`:''}</div>`:''}
 <div class="rclow"><div class="rcl">${sT?`<div class="rcg"><div class="k">Days school opened</div><div>${esc(od)}&nbsp;</div><div class="k">Days present</div><div>${esc(dp)}&nbsp;</div><div class="k">Days absent</div><div>${esc(ab)}&nbsp;</div><div class="k">Next term resumes</div><div>${esc(next)}</div></div>`:''}
-<div class="rcbox"><b>Form Master’s comment:</b> ${esc(st.class_comment||'')}</div><div class="rcbox"><b>${esc(hT?hT+'’s':'Head teacher / Principal’s')} comment:</b> ${esc(st.head_comment||'')}</div>
+<div class="rcbox"><b>Form Master’s comment:</b> ${esc(st.class_comment||autoComment('class',sm&&sm.average,sm&&sm.position,sm&&sm.size))}</div><div class="rcbox"><b>${esc(hT?hT+'’s':'Head teacher / Principal’s')} comment:</b> ${esc(st.head_comment||autoComment('head',sm&&sm.average,sm&&sm.position,sm&&sm.size))}</div>
 ${rc.note?`<div class="rcbox">${esc(rc.note)}</div>`:''}<div class="rcsig" style="margin-top:30px"><div>${sigImg(o.sig&&o.sig.teacher)}Form Master’s signature</div><div>${sigImg(o.sig&&o.sig.head)}${esc(hT?hT+'’s signature':'Principal / Head’s signature')}</div></div></div>
 ${sK?`<div class="rckey"><h4>GRADING KEY</h4>${key}</div>`:''}</div>
 <div style="text-align:center;color:#64748B;font-size:9px;margin-top:8px">Generated with EduSchool Management</div></div></div>`}
@@ -958,13 +958,17 @@ if(st.error||rm.error)return out(`<div class="err">${esc((st.error||rm.error).me
 const opened=td.data&&td.data.days_opened!=null?td.data.days_opened:null,R={};(rm.data||[]).forEach(x=>{R[x.student_id]=x});
 out(`${note?`<div class="ok">${esc(note)}</div>`:''}<div id="m" class="err" hidden role="alert"></div>
 <div class="card"><label for="sa" style="margin-top:0">Class and arm</label><select id="sa">${arms.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.label)}</option>`).join('')}</select>
-<p class="muted" style="margin:8px 0 0">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)} · School days: <b>${opened===null?'not set (ask the School Admin)':opened}</b></p></div>
+<p class="muted" style="margin:8px 0 0">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)} · School days: <b>${opened===null?'not set (ask the School Admin)':opened}</b></p><button class="s" id="au" style="width:100%;margin-top:10px">Fill empty comments automatically</button><p class="muted" style="margin:6px 0 0">Uses the published results. You can edit the comments before you save.</p></div>
 ${(st.data||[]).length?st.data.map(s=>{const r=R[s.id]||{};return`<div class="card" data-s="${s.id}"><b>${esc(s.full_name)}</b> <span class="muted">${esc(s.admission_no)}</span>
 <label>Days present${opened!==null?` (of ${opened})`:''}</label><input data-k="days_present" inputmode="numeric" value="${r.days_present??''}" ${canAtt?'':'disabled'}>
 <label>Form Master’s comment</label><textarea data-k="class_comment" maxlength="300" rows="2" ${canAtt?'':'disabled'}>${esc(r.class_comment||'')}</textarea>
 <label>Head / Principal’s comment${teacherMode?' (the head writes this)':''}</label><textarea data-k="head_comment" maxlength="300" rows="2" ${teacherMode?'disabled':''}>${esc(r.head_comment||'')}</textarea></div>`}).join('')+'<button class="b" id="sv">Save</button>':'<div class="warn">There are no students in this class arm.</div>'}`);
 $('sa').onchange=()=>remarks(c,null,$('sa').value);
 const D={};document.querySelectorAll('[data-s]').forEach(card=>card.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;(D[card.dataset.s]=D[card.dataset.s]||{})[k]=e.target.value}));
+$('au').onclick=async()=>{busy($('au'),true,'Fill empty comments automatically');const r=await db.rpc('class_report_cards',{p_section:sel,p_term:g.term.id});busy($('au'),false,'Fill empty comments automatically');
+if(r.error)return msg('m',friendly(r.error));const M={};((r.data||{}).students||[]).forEach(x=>{M[x.id]=x.summary});let n=0;
+document.querySelectorAll('[data-s]').forEach(card=>{const m=M[card.dataset.s];if(!m)return;[['class_comment','class'],['head_comment','head']].forEach(([k,kind])=>{const ta=card.querySelector(`[data-k=${k}]`);if(ta&&!ta.disabled&&!ta.value.trim()){const t=autoComment(kind,m.average,m.position,m.size);if(t){ta.value=t;ta.dispatchEvent(new Event('input',{bubbles:true}));n++}}})});
+msg('m',n?`${n} comment${n>1?'s':''} filled. Check them, then tap Save.`:'Nothing to fill. Either all comments are written, or no results are published for this class yet.',n?'ok':'warn')};
 if($('sv'))$('sv').onclick=async()=>{const rows=[];
 for(const[id,f]of Object.entries(D)){const row={student_id:id};
 if('days_present' in f){const v=String(f.days_present).trim();if(v==='')row.days_present=null;else{const n=Number(v);if(!Number.isInteger(n)||n<0||(opened!==null&&n>opened))return msg('m','Days present must be a whole number from 0'+(opened!==null?' to '+opened:'')+'.');row.days_present=n}}
@@ -1013,13 +1017,36 @@ $('rv').onclick=async()=>{if(!confirm('Cancel this card? A new one will be issue
 
 // ===== Exam cards =====
 const EXINS='1. Bring this card to every paper.\n2. Be seated 15 minutes before the exam starts.\n3. No phones, books or written materials in the hall.\n4. Write your exam number on every answer sheet.\n5. Any form of cheating will be punished.';
+
+// ===== Automatic report card comments (used only when no comment was written) =====
+const CMT=[[75,'An excellent result. Keep up the hard work and good conduct.','Outstanding performance. Keep up the good work and remain a role model.'],
+[65,'A very good result. A little more effort will make it excellent.','Very good performance. Keep aiming higher.'],
+[55,'A good result. Keep working hard to do even better.','Good performance. More effort will bring better results.'],
+[45,'A fair result. You can do better with more study and practice.','Fair performance. Work harder and ask for help where you struggle.'],
+[40,'A weak pass. You need to study harder and attend lessons regularly.','Weak performance. Serious improvement is needed next term.'],
+[-1,'A poor result. Urgent improvement is needed. Please seek extra help.','Poor performance. Parents are advised to monitor the child’s study closely.']];
+function autoComment(kind,avg,pos,size){const a=Number(avg);if(avg==null||avg===''||!isFinite(a))return'';const t=CMT.find(x=>a>=x[0]);let r=t[kind==='head'?2:1];
+if(kind==='class'&&size>1&&pos>=1&&pos<=3)r+=pos===1?' Well done on coming first in the class.':' Well done on being in the top three.';return r}
 function exSheets(sc,br,d,term,ph){
-const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B';
-const card=x=>`<div class="idc">${wm(br)}<div class="idh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div><b>${esc((sc.name||'').toUpperCase())}</b><br><span style="font-size:7pt">EXAMINATION CARD · ${esc(term)}</span></div></div>
-<div style="display:flex;gap:3mm;padding:2mm 3mm">${ph[x.student_id]?`<img class="idp" src="${ph[x.student_id]}" alt="">`:'<div class="idp">No photo</div>'}<div>Exam No:<br><b style="font-size:12pt">${esc(x.exam_no)}</b><br><b>${esc(x.full_name)}</b><br>Adm. No: ${esc(x.admission_no)}<br>Class: ${esc(x.class)}</div></div>
-<b style="padding:0 3mm">Subjects</b><ol class="exs">${d.subjects.map(n=>`<li>${esc(n)}</li>`).join('')}</ol><b style="padding:1mm 3mm 0">Instructions</b><div class="exi">${esc(d.instructions||EXINS)}</div>
-<div class="exg"><div>Student’s signature</div><div>${br.headSig?`<img src="${br.headSig}" alt="" style="display:block;height:8mm;max-width:100%;margin:-8.5mm auto 0">`:''}Principal / Head</div></div></div>`;
-let h='';for(let i=0;i<d.cards.length;i+=4)h+=`<div class="idsheet exsheet">${d.cards.slice(i,i+4).map(card).join('')}</div>`;return h}
+const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B',pt=String(term).split(' · '),ses=pt[0]||'',tn=pt[1]||'';
+const qr=t=>{try{const q=qrcode(0,'M');q.addData('EDU-EX:'+t);q.make();return q.createDataURL(4,1)}catch(e){return''}};
+const rules=String(d.instructions||EXINS).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+const card=x=>`<div class="expage"><div class="exbox exrules"><h3>EXAMINATION RULES</h3>${rules.map(r=>`<p>${esc(r)}</p>`).join('')}</div>
+<div class="exbox excard">${wm(br)}<div class="exhd">${br.logoData?`<img class="excr" src="${br.logoData}" alt="">`:''}<div><b class="exsn">${esc((sc.name||'').toUpperCase())}</b>${sc.address?`<br><span>${esc(sc.address)}</span>`:''}<br><b class="exti" style="color:${col}">EXAMINATION CARD</b><br><span>${esc(tn)} Examination · ${esc(ses)} Session</span></div></div>
+<div class="exin"><table class="exk"><tr><th>Class:</th><td>${esc(x.class)}</td></tr><tr><th>Exam No.:</th><td><b>${esc(x.exam_no)}</b></td></tr><tr><th>Name:</th><td><b>${esc(x.full_name)}</b></td></tr><tr><th>Adm. No.:</th><td>${esc(x.admission_no)}</td></tr></table>
+<div class="exph">${qr(x.exam_no)?`<img class="exqr" src="${qr(x.exam_no)}" alt="">`:''}${ph[x.student_id]?`<img class="expp" src="${ph[x.student_id]}" alt="">`:'<div class="expp">No photo</div>'}</div></div>
+<table class="ext"><thead><tr><th style="width:9mm">S/N</th><th>Subject</th><th style="width:27mm">Date</th><th style="width:34mm">Invigilator’s Sign</th></tr></thead><tbody>${d.subjects.map((n,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${esc(n)}</td><td></td><td></td></tr>`).join('')}</tbody></table>
+<div class="exsg"><div>Student</div><div>${br.formSig?`<img src="${br.formSig}" alt="" style="display:block;height:9mm;max-width:100%;margin:-10mm auto 1mm">`:''}Form Master</div><div>Exam Officer</div></div></div></div>`;
+return d.cards.map(card).join('')}
+const EXCSS=`<style>@page{size:A4 landscape;margin:8mm}.expage{display:flex;gap:6mm;height:190mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.expage:last-child{break-after:auto;page-break-after:auto}
+.exbox{flex:1;border:.35mm solid #0F172A;box-sizing:border-box;position:relative;overflow:hidden;padding:5mm;background:#fff;color:#0F172A;font:10pt/1.35 Arial,sans-serif}
+.exrules h3{text-align:center;text-decoration:underline;font-size:11.5pt;margin:2mm 0 6mm}.exrules p{margin:0 0 3.5mm;font-size:10.5pt}
+.exhd{display:flex;gap:4mm;align-items:center;justify-content:center;text-align:center;position:relative;z-index:2;font-size:9pt}.excr{width:20mm;height:20mm;object-fit:contain}.exsn{font-size:12.5pt}.exti{font-size:12pt;letter-spacing:.5pt}
+.exin{display:flex;justify-content:space-between;gap:4mm;margin:4mm 0;position:relative;z-index:2}.exk{border-collapse:collapse;font-size:10pt}.exk td,.exk th{border:0;background:transparent;color:#0F172A;padding:1mm 4mm 1mm 0;text-align:left;white-space:nowrap;font-size:10pt}.exk th{font-weight:700}
+.exph{display:flex;flex-direction:column;align-items:flex-end;gap:2mm}.exqr{width:20mm;height:20mm}.expp{width:26mm;height:32mm;object-fit:cover;border:.3mm solid #475569;display:flex;align-items:center;justify-content:center;font-size:7pt;color:#64748B;text-align:center}
+.ext{width:100%;border-collapse:collapse;font-size:9.5pt;position:relative;z-index:2}.ext th,.ext td{border:.3mm solid #0F172A;padding:1.3mm 2mm;text-align:center}.ext th{background:#EEF2F7;color:#0F172A;font-weight:700}
+.exsg{display:flex;gap:8mm;position:absolute;left:5mm;right:5mm;bottom:5mm;text-align:center;font-weight:700;font-size:9.5pt;z-index:2}.exsg>div{flex:1;border-top:.3mm solid #0F172A;padding-top:1mm;position:relative}
+@media screen{.expage{zoom:.34;margin-bottom:12mm}}</style>`;
 // ---- D: DATA EXPORT (reads only; nothing is changed in the database) ----
 const csvCell=v=>{let s=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 const toCsv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
@@ -1070,8 +1097,8 @@ $('go').onclick=async()=>{const sec=$('sa').value;busy($('go'),true,'Show exam c
 try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:admin?$('in').value:null});if(r.error)throw r.error;
 const d=r.data;if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
 if(!d.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
-const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));br.headSig=(await loadSigs(sec)).head;
-view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted">${d.cards.length} card(s), 4 per A4. Print at 100% scale.</p><div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button></div><div>${exSheets(s.data,br,d,term,ph)}</div>`,bar);wireOut();
+const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));br.formSig=(await loadSigs(sec)).teacher;
+view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted">${d.cards.length} card(s), one per A4 page (landscape): the rules on the left and the card on the right. Print at 100% scale.</p><div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button></div>${EXCSS}<div>${exSheets(s.data,br,d,term,ph)}</div>`,bar);wireOut();
 $('bk').onclick=()=>examCards(c,back,sec);$('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}}}
 catch(e){busy($('go'),false,'Show exam cards');msg('m',friendly(e))}}}
 
