@@ -729,6 +729,8 @@ if(hasPend&&!off)push()}
 calc()}
 
 // ===== Examination Officer: review score sheets =====
+function setupWarn(g,so){const ok=(b,t)=>`<div style="margin-top:6px">${b?'✔':'✖'} ${t}</div>`,n=(so&&so.data||[]).length;
+return `<div class="warn"><b>Setup is not complete.</b>${ok(!!g.term,g.term?'Current term: '+esc(g.term.academic_sessions.name+' · '+g.term.name):'No current open term found. Open Set up school → session and terms, and make sure one session is marked current and has terms that are not closed.')}${ok(n>0,n>0?n+' class arm(s) found.':'No class arms found. Open Set up school → classes and add at least one class arm, for example JSS 1 A.')}</div>`}
 async function getTerm(sid){const r=await db.from('terms').select('id,name,closed,academic_sessions(name,is_current)').eq('school_id',sid).eq('closed',false);
 if(r.error)return{error:r.error};const t=(r.data||[]).filter(x=>x.academic_sessions&&x.academic_sessions.is_current).sort((a,b)=>a.name.localeCompare(b.name))[0];return{term:t||null}}
 const GRP={all:['All',()=>true],review:['To review',r=>['submitted','under_review'].includes(r.status)],returned:['Returned',r=>r.status==='returned'],approved:['Approved',r=>r.status==='approved'],published:['Published',r=>r.status==='published'],none:['Not submitted',r=>['none','draft'].includes(r.status)]};
@@ -902,7 +904,7 @@ async function reportCards(c){
 const bar=barHtml(c.name,c.role||'School Admin'),back=`<button class="l" id="bk">← Back</button><h1>Report cards</h1>`,goBack=()=>c.role==='School Admin'?adminHome(c):examHome(c);
 const[so,g]=await Promise.all([secOptions(c),getTerm(c.sid)]);
 if(so.error||g.error){view(back+`<div class="err">${esc((so.error||g.error).message)}</div>`,bar);wireOut();$('bk').onclick=goBack;return}
-if(!g.term||!so.data.length){view(back+'<div class="warn">Set up a session, classes and class arms first.</div>',bar);wireOut();$('bk').onclick=goBack;return}
+if(!g.term||!so.data.length){view(back+setupWarn(g,so),bar);wireOut();$('bk').onclick=goBack;return}
 view(back+`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0 0 6px">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)}. Only <b>published</b> results appear on report cards.</p>
 <label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select><div id="wn" style="margin-top:10px"></div><button class="b" id="go">Show report cards</button></div>`,bar);wireOut();
 $('bk').onclick=goBack;
@@ -1090,7 +1092,7 @@ async function examCards(c,back,pick,note){
 const bar=barHtml(c.name,c.role||'School Admin'),admin=!c.role||c.role==='School Admin',head=`<button class="l" id="bk">← Back</button><h1>Exam cards</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=back};
 const[so,g,s]=await Promise.all([secOptions(c),getTerm(c.sid),db.from('schools').select('name,address,phone,settings').eq('id',c.sid).single()]);
 const bad=[so,g,s].find(x=>x.error);if(bad)return out(`<div class="err">${esc(friendly(bad.error))}</div>`);
-if(!g.term||!so.data.length)return out('<div class="warn">Set up a session, classes and class arms first.</div>');
+if(!g.term||!so.data.length)return out(setupWarn(g,so));
 const term=g.term.academic_sessions.name+' · '+g.term.name,ins=(s.data.settings||{}).exam_instructions||EXINS;
 out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<button class="b" id="go">Show exam cards</button></div>`);
 $('go').onclick=async()=>{const sec=$('sa').value;busy($('go'),true,'Show exam cards');
@@ -1249,7 +1251,7 @@ const A=c.role?c:Object.assign({role:'School Admin'},c),bar=barHtml(c.name,A.rol
 const head=`<button class="l" id="bk">← Back</button><h1>Master results sheet</h1>`,out=h=>{view(head+h,bar);wireOut();$('bk').onclick=goBack};
 const[so,g]=await Promise.all([secOptions(A),getTerm(c.sid)]);
 if(so.error||g.error)return out(`<div class="err">${esc((so.error||g.error).message)}</div>`);
-if(!g.term||!so.data.length)return out('<div class="warn">Set up a session, classes and class arms first.</div>');
+if(!g.term||!so.data.length)return out(setupWarn(g,so));
 out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0 0 6px">${esc(g.term.academic_sessions.name)} · ${esc(g.term.name)}. The sheet uses <b>published</b> results.</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select><button class="b" id="go">Show master sheet</button></div>`);
 $('go').onclick=async()=>{busy($('go'),true,'Show master sheet');const r=await db.rpc('class_report_cards',{p_section:$('sa').value,p_term:g.term.id});busy($('go'),false,'Show master sheet');
 if(r.error)return msg('m',friendly(r.error));const d=r.data,S=d.students||[];if(!S.length)return msg('m','No published results for this class yet. Publish the score sheets first.');
