@@ -332,7 +332,7 @@ const D=[!!cur,classes.length>0,sec.data.length>0,sub.data.length>0,!cm.error&&c
 view(`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Set up school','Saita Makaranta')}</h1><p class="muted">${D.filter(Boolean).length}/6 ${T('steps done. Tap a step to open it.','matakai sun kammala. Danna mataki ka buɗe.')}</p>${note?`<div class="ok">${esc(note)}</div>`:''}
 <div id="m" class="err" hidden role="alert"></div>
 ${H(1,'Academic session','Zangon karatu (session)',cur?esc(cur.name):T('Not created','Ba a yi ba'))}
-${cur?`<p style="margin:0 0 8px"><b>${esc(cur.name)}</b> <span class="pill">current</span><br><span class="muted">Terms 1, 2 and 3 are set up.</span></p>`:'<p class="muted" style="margin:0 0 8px">No session yet.</p>'}
+${cur?`<p style="margin:0 0 8px"><b>${esc(cur.name)}</b> <span class="pill">current</span><br><span class="muted">Terms 1, 2 and 3 are set up.</span></p>`:(ses.data.length?`<div class="warn" style="margin:0 0 8px"><b>No session is marked current.</b> Report cards, exam cards and score sheets need one. Choose the session to use:</div>${ses.data.map(x=>`<button class="s mk" data-id="${x.id}" style="width:100%;margin-bottom:8px">Make ${esc(x.name)} current</button>`).join('')}`:'<p class="muted" style="margin:0 0 8px">No session yet.</p>')}
 <label for="ns">${cur?'Start a new session':'Session'}: type the starting year (example 2026)</label><input id="ns" inputmode="numeric" placeholder="2026"><p class="muted" id="sp" style="margin:4px 0 0"></p><button class="b" id="cs">${T('Create session','Ƙirƙiri session')}</button></details>
 ${H(2,'Classes','Azuzuwa',classes.length+' '+T('classes','azuzuwa'))}<p class="muted" style="margin:0">${T('Tick the classes your school has. Choose the class arms below.','Zaɓi azuzuwan makarantarka, sannan sassansu a ƙasa.')}</p>
 ${LEVELS.filter(l=>(c.levels||[]).includes(l[1])).map(l=>`<fieldset><legend>${l[0]}</legend>${l[2].map(n=>`<label class="chk"><input type="checkbox" class="cls" value="${n}" ${have.has(n)?'checked disabled':''}> ${n}</label>`).join('')}</fieldset>`).join('')}
@@ -348,11 +348,17 @@ ${H(5,'Scores and grades','Maki da grade',D[4]?T('Set','An saita'):T('Not set','
 ${tms.error||!cur||!(tms.data||[]).length?'':`${H(6,'School days','Kwanakin makaranta',D[5]?T('Saved','An adana'):T('Not saved','Ba a adana ba'))}<p class="muted" style="margin:0">${T('How many days school opened in each term. Used for attendance on report cards.','Kwanaki nawa aka buɗe makaranta a kowane term. Ana amfani da su a report card.')}</p>${tms.data.map(t=>`<label for="do-${t.id}">${esc(t.name)}</label><input id="do-${t.id}" inputmode="numeric" value="${t.days_opened??''}" placeholder="e.g. 60">`).join('')}<button class="b" id="sdo">${T('Save school days','Adana kwanaki')}</button></details>`}`,barHtml(c.name,'School Admin'));wireOut();
 $('bk').onclick=()=>{SOPEN=0;adminHome(c)};document.querySelectorAll('.stp summary').forEach(x=>x.onclick=()=>{SOPEN=+x.dataset.n});
 $('ns').oninput=()=>{const m=/(\d{4})/.exec($('ns').value);$('sp').textContent=m?'Will be saved as '+m[1]+'/'+(+m[1]+1):''};
+document.querySelectorAll('.mk').forEach(b=>b.onclick=async()=>{b.disabled=true;let r=await db.from('academic_sessions').update({is_current:false}).eq('school_id',c.sid);
+if(!r.error)r=await db.from('academic_sessions').update({is_current:true}).eq('id',b.dataset.id);
+if(r.error){b.disabled=false;return msg('m',friendly(r.error))}
+const tq=await db.from('terms').select('id').eq('session_id',b.dataset.id);
+if(!tq.error&&!(tq.data||[]).length){const t=await db.from('terms').insert([1,2,3].map(i=>({school_id:c.sid,session_id:b.dataset.id,name:'Term '+i,is_current:i===1})));if(t.error)return msg('m',friendly(t.error))}
+setup(c,'The session is now current.')});
 $('cs').onclick=async()=>{const ym=/(\d{4})/.exec($('ns').value),y=ym?+ym[1]:0;
-if(y<2000||y>2100)return msg('m','Type the starting year, like 2026.');const n=y+'/'+(y+1);busy($('cs'),true,T('Create session','Ƙirƙiri session'));
+if(y<2000||y>2100)return msg('m','Type the starting year, like 2026.');const n=y+'/'+(y+1);if(ses.data.some(x=>x.name===n))return msg('m','Session '+n+' already exists. Use “Make '+n+' current” instead.');busy($('cs'),true,T('Create session','Ƙirƙiri session'));
 let r=await db.from('academic_sessions').update({is_current:false}).eq('school_id',c.sid);
 if(!r.error)r=await db.from('academic_sessions').insert({school_id:c.sid,name:n,is_current:true}).select('id').single();
-if(r.error){busy($('cs'),false,T('Create session','Ƙirƙiri session'));return msg('m',dupMsg(r.error))}
+if(r.error){if(cur)await db.from('academic_sessions').update({is_current:true}).eq('id',cur.id);busy($('cs'),false,T('Create session','Ƙirƙiri session'));return msg('m',dupMsg(r.error))}
 const t=await db.from('terms').insert([1,2,3].map(i=>({school_id:c.sid,session_id:r.data.id,name:'Term '+i,is_current:i===1})));
 if(t.error)return msg('m',friendly(t.error));setup(c,`Session ${n} created with 3 terms.`)};
 $('ac').onclick=async()=>{const names=[...document.querySelectorAll('.cls')].filter(x=>x.checked&&!x.disabled).map(x=>x.value);
