@@ -1132,11 +1132,13 @@ const CMT=[[75,'An excellent result. Keep up the hard work and good conduct.','O
 [-1,'A poor result. Urgent improvement is needed. Please seek extra help.','Poor performance. Parents are advised to monitor the child’s study closely.']];
 function autoComment(kind,avg,pos,size){const a=Number(avg);if(avg==null||avg===''||!isFinite(a))return'';const t=CMT.find(x=>a>=x[0]);let r=t[kind==='head'?2:1];
 if(kind==='class'&&size>1&&pos>=1&&pos<=3)r+=pos===1?' Well done on coming first in the class.':' Well done on being in the top three.';return r}
+const ttDate=v=>{if(!v)return'';const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(v);return m?m[3]+'/'+m[2]+'/'+m[1].slice(2):''};
+const ttCell=x=>x?`${esc(ttDate(x.date))}${x.time?`<br><span style="font-size:6.5pt;font-weight:400">${esc(x.time)}</span>`:''}`:'';
 function exSheets(sc,br,d,term,ph,force){
 const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B',pt=String(term).split(' · '),ses=pt[0]||'',tn=pt[1]||'';
 const qr=t=>{try{const q=qrcode(0,'M');q.addData('EDU-EX:'+t);q.make();return q.createDataURL(4,1)}catch(e){return''}};
 const rules=String(d.instructions||EXINS).split(/\r?\n/).map(x=>x.trim()).filter(Boolean),S=d.subjects,two=S.length>7,per=force||(S.length>10?1:2);
-const tbl=(arr,o)=>`<table class="ext"><thead><tr><th style="width:7mm">S/N</th><th>Subject</th><th style="width:20mm">Date</th><th style="width:24mm">Invigilator’s Sign</th></tr></thead><tbody>${arr.map((n,i)=>`<tr><td>${o+i+1}</td><td style="text-align:left">${esc(n)}</td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+const tbl=(arr,o)=>`<table class="ext"><thead><tr><th style="width:7mm">S/N</th><th>Subject</th><th style="width:20mm">Date</th><th style="width:24mm">Invigilator’s Sign</th></tr></thead><tbody>${arr.map((n,i)=>`<tr><td>${o+i+1}</td><td style="text-align:left">${esc(n)}</td><td>${ttCell((d.tt||{})[n])}</td><td></td></tr>`).join('')}</tbody></table>`;
 const subj=()=>{if(!two)return tbl(S,0);const h=Math.ceil(S.length/2);return`<div class="ex2">${tbl(S.slice(0,h),0)}${tbl(S.slice(h),h)}</div>`};
 const card=x=>`<div class="exc"><div class="exr"><h3>EXAMINATION RULES</h3>${rules.map(r=>`<p>${esc(r)}</p>`).join('')}</div>
 <div class="exm">${wm(br)}<div class="exh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div class="exh1"><b>${esc((sc.name||'').toUpperCase())}</b><span>${esc(sc.address||'')}</span></div><div class="exh2"><b>EXAMINATION CARD</b><span>${esc(tn)} · ${esc(ses)}</span></div></div>
@@ -1201,7 +1203,12 @@ const[so,g,s]=await Promise.all([secOptions(c),getTerm(c.sid),db.from('schools')
 const bad=[so,g,s].find(x=>x.error);if(bad)return out(`<div class="err">${esc(friendly(bad.error))}</div>`);
 if(!g.term||!so.data.length)return out(setupWarn(g,so));
 const term=g.term.academic_sessions.name+' · '+g.term.name,ins=(s.data.settings||{}).exam_instructions||EXINS;
-out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<div id="sgw" style="margin-top:10px"></div><button class="b" id="go">Show exam cards</button><button class="s" id="at" style="width:100%;margin-top:8px">Attendance sheet (for the exam hall)</button></div>`);
+out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<div id="sgw" style="margin-top:10px"></div><button class="b" id="go">Show exam cards</button><button class="s" id="tt" style="width:100%;margin-top:8px">Exam timetable (dates and times)</button><button class="s" id="at" style="width:100%;margin-top:8px">Attendance sheet (for the exam hall)</button></div>`);
+$('tt').onclick=async()=>{const sec=$('sa').value;busy($('tt'),true,'Exam timetable (dates and times)');
+try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:null});if(r.error)throw r.error;
+if(!r.data.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
+busy($('tt'),false,'Exam timetable (dates and times)');exTimetable(c,()=>examCards(c,back,sec),sec,g.term.id,r.data.subjects,term)}
+catch(e){busy($('tt'),false,'Exam timetable (dates and times)');msg('m',friendly(e))}};
 let sgTok=0;const sgChk=async()=>{const t=++sgTok,sec=$('sa').value,[cl,sg]=await Promise.all([db.from('sections').select('class_teacher_id').eq('id',sec).single(),loadSigs(sec)]);if(t!==sgTok||!$('sgw'))return;
 const L=[];if(!cl.error&&!cl.data.class_teacher_id)L.push('No Form Master is set for this class, so that signature box will be empty.'+(admin?' <button class="s" id="sgt" style="margin-top:8px">Choose Form Master</button>':' Ask the School Admin to set one.'));
 else if(!sg.teacher)L.push('The Form Master has not saved a signature yet. They should open <b>My signature</b> with their own account.');
@@ -1211,11 +1218,13 @@ $('sa').onchange=sgChk;sgChk();
 $('at').onclick=async()=>{const sec=$('sa').value;busy($('at'),true,'Attendance sheet (for the exam hall)');
 try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:null});if(r.error)throw r.error;const d=r.data;
 if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
+await attachTT(d,sec,g.term.id);
 const ar=await loadArt(c.sid,[]),sg=await loadSigs(sec),br0=Object.assign({},ar[0]||{},{examSig:sg.exam});busy($('at'),false,'Attendance sheet (for the exam hall)');attSheet(c,()=>examCards(c,back,sec),d,br0,term)}
 catch(e){busy($('at'),false,'Attendance sheet (for the exam hall)');msg('m',friendly(e))}};
 $('go').onclick=async()=>{const sec=$('sa').value;busy($('go'),true,'Show exam cards');
 try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:admin?$('in').value:null});if(r.error)throw r.error;
 const d=r.data;if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
+await attachTT(d,sec,g.term.id);
 if(!d.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
 const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));{const sg=await loadSigs(sec);br.formSig=sg.teacher;br.examSig=sg.exam}
 view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted" id="cnt"></p>
@@ -1227,6 +1236,21 @@ $('exo').innerHTML=exSheets(s.data,br,dd,term,ph,per);$('cnt').textContent=`${dd
 $('wh').onchange=$('lp').onchange=redraw;redraw();
 $('bk').onclick=()=>examCards(c,back,sec);$('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}}}
 catch(e){busy($('go'),false,'Show exam cards');msg('m',friendly(e))}}}
+
+// ===== Exam timetable =====
+async function attachTT(d,sec,term){d.tt={};try{const r=await db.rpc('get_exam_timetable',{p_section:sec,p_term:term});if(r.error)return;(r.data||[]).forEach(x=>{d.tt[x.subject]=x});
+if(Object.keys(d.tt).length&&d.subjects)d.subjects=[...d.subjects].sort((a,b)=>{const x=(d.tt[a]||{}).date||'9999',y=(d.tt[b]||{}).date||'9999';return x<y?-1:x>y?1:String(a).localeCompare(b)})}catch(e){}}
+async function exTimetable(c,back,sec,term,subjects,termLabel){
+const bar=barHtml(c.name,c.role||'School Admin'),d={subjects};await attachTT(d,sec,term);
+view(`<button class="l" id="bk">← Exam cards</button><h1>Exam timetable</h1><p class="muted" style="margin:0 0 8px">${esc(termLabel)}. Set the date and time of each paper once. It then appears on every exam card of this class (all arms) and fills the attendance sheet. Leave a subject empty if it has no paper.</p>
+<div class="card"><div id="m" class="err" hidden role="alert"></div>${subjects.map((n,i)=>{const x=d.tt[n]||{};return`<div style="padding:8px 0;border-bottom:1px solid #E2E8F0"><b>${esc(n)}</b><div style="display:flex;gap:8px;margin-top:4px"><input type="date" data-d="${i}" value="${esc(x.date||'')}" aria-label="Date ${esc(n)}" style="flex:1"><input data-t="${i}" value="${esc(x.time||'')}" maxlength="40" placeholder="9:00 am" aria-label="Time ${esc(n)}" style="flex:1"></div></div>`}).join('')}
+<button class="b" id="sv">Save timetable</button></div>`,bar);wireOut();
+$('bk').onclick=back;
+$('sv').onclick=async()=>{busy($('sv'),true,'Save timetable');
+const rows=subjects.map((n,i)=>({subject:n,date:document.querySelector(`[data-d="${i}"]`).value||null,time:document.querySelector(`[data-t="${i}"]`).value.trim()}));
+const r=await db.rpc('save_exam_timetable',{p_section:sec,p_term:term,p_rows:rows});busy($('sv'),false,'Save timetable');
+if(r.error)return msg('m',/does not exist/i.test(r.error.message||'')?'The database update 0024 has not been run yet.':friendly(r.error));
+exTimetable(c,back,sec,term,subjects,termLabel)}}
 
 // ===== Exam attendance sheet =====
 function attSheet(c,back,d,br,term){
@@ -1249,7 +1273,8 @@ view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>
 <div class="c"><div><b>Invigilator 1:</b> <span id="v1"></span></div><div><b>Invigilator 2:</b> <span id="v2"></span></div></div>
 <div class="g"><div>Invigilator 1 signature</div><div>Invigilator 2 signature</div><div>${br.examSig?`<img src="${br.examSig}" alt="" style="display:block;height:12mm;max-width:100%;margin:-13mm auto 1mm">`:''}Examination Officer</div></div></div></div>`,barHtml(c.name,c.role||'School Admin'));wireOut();
 const fill=()=>{[['sj','vsj'],['tm','vtm'],['vn','vvn'],['i1','v1'],['i2','v2']].forEach(([a,b])=>{$(b).textContent=$(a).value});$('vdd').textContent=dt($('dd').value)};
-['sj','dd','tm','vn','i1','i2'].forEach(i=>{$(i).oninput=$(i).onchange=fill});fill();
+['sj','dd','tm','vn','i1','i2'].forEach(i=>{$(i).oninput=$(i).onchange=fill});
+$('sj').addEventListener('change',()=>{const x=(d.tt||{})[$('sj').value];if(x){$('dd').value=x.date||'';$('tm').value=x.time||'';fill()}});fill();
 $('bk').onclick=back;$('pr').onclick=()=>{try{window.print()}catch(e){alert('Printing is not available here. Open this page in Chrome.')}}}
 
 // ===== Signatures =====
