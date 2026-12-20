@@ -1108,10 +1108,10 @@ const CMT=[[75,'An excellent result. Keep up the hard work and good conduct.','O
 [-1,'A poor result. Urgent improvement is needed. Please seek extra help.','Poor performance. Parents are advised to monitor the child’s study closely.']];
 function autoComment(kind,avg,pos,size){const a=Number(avg);if(avg==null||avg===''||!isFinite(a))return'';const t=CMT.find(x=>a>=x[0]);let r=t[kind==='head'?2:1];
 if(kind==='class'&&size>1&&pos>=1&&pos<=3)r+=pos===1?' Well done on coming first in the class.':' Well done on being in the top three.';return r}
-function exSheets(sc,br,d,term,ph){
+function exSheets(sc,br,d,term,ph,force){
 const col=/^#[0-9A-F]{6}$/i.test(br.color||'')?br.color:'#0B1F4B',pt=String(term).split(' · '),ses=pt[0]||'',tn=pt[1]||'';
 const qr=t=>{try{const q=qrcode(0,'M');q.addData('EDU-EX:'+t);q.make();return q.createDataURL(4,1)}catch(e){return''}};
-const rules=String(d.instructions||EXINS).split(/\r?\n/).map(x=>x.trim()).filter(Boolean),S=d.subjects,two=S.length>7,per=S.length>10?1:2;
+const rules=String(d.instructions||EXINS).split(/\r?\n/).map(x=>x.trim()).filter(Boolean),S=d.subjects,two=S.length>7,per=force||(S.length>10?1:2);
 const tbl=(arr,o)=>`<table class="ext"><thead><tr><th style="width:7mm">S/N</th><th>Subject</th><th style="width:20mm">Date</th><th style="width:24mm">Invigilator’s Sign</th></tr></thead><tbody>${arr.map((n,i)=>`<tr><td>${o+i+1}</td><td style="text-align:left">${esc(n)}</td><td></td><td></td></tr>`).join('')}</tbody></table>`;
 const subj=()=>{if(!two)return tbl(S,0);const h=Math.ceil(S.length/2);return`<div class="ex2">${tbl(S.slice(0,h),0)}${tbl(S.slice(h),h)}</div>`};
 const card=x=>`<div class="exc"><div class="exr"><h3>EXAMINATION RULES</h3>${rules.map(r=>`<p>${esc(r)}</p>`).join('')}</div>
@@ -1188,7 +1188,13 @@ try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_in
 const d=r.data;if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
 if(!d.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
 const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));br.formSig=(await loadSigs(sec)).teacher;
-view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted">${d.cards.length} card(s), one per A4 page (landscape): the rules on the left and the card on the right. Print at 100% scale.</p><div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button></div>${EXCSS}<div>${exSheets(s.data,br,d,term,ph)}</div>`,bar);wireOut();
+view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted" id="cnt"></p>
+<div class="card"><label for="wh" style="margin-top:0">Who to print</label><select id="wh"><option value="">All students (${d.cards.length})</option>${d.cards.map((x,i)=>`<option value="${i}">${esc(x.full_name)} · ${esc(x.exam_no)}</option>`).join('')}</select>
+<label for="lp">Cards per A4 page</label><select id="lp"><option value="">Automatic (2 per page when the subjects fit)</option><option value="1">1 card per A4 page (bigger)</option></select>
+<div id="m" class="err" hidden role="alert"></div><button class="b" id="pr">Print / Save as PDF</button></div></div>${EXCSS}<div id="exo"></div>`,bar);wireOut();
+const redraw=()=>{const w=$('wh').value,per=+$('lp').value||0,dd=w===''?d:{...d,cards:[d.cards[+w]]},eff=per||(d.subjects.length>10?1:2);
+$('exo').innerHTML=exSheets(s.data,br,dd,term,ph,per);$('cnt').textContent=`${dd.cards.length} card(s) on ${Math.ceil(dd.cards.length/eff)} A4 page(s), landscape. Print at 100% scale.`};
+$('wh').onchange=$('lp').onchange=redraw;redraw();
 $('bk').onclick=()=>examCards(c,back,sec);$('pr').onclick=()=>{try{window.print()}catch(e){msg('m','Printing is not available here. Open this page in Chrome.')}}}
 catch(e){busy($('go'),false,'Show exam cards');msg('m',friendly(e))}}}
 
