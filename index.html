@@ -278,22 +278,46 @@ const card=(s,btn)=>`<div class="card" style="margin-bottom:10px"><b style="font
 <div class="muted">${s.ownership==='public'?T('Public','Ta gwamnati'):T('Private','Ta masu zaman kansu')} · ${esc(structLabel(s.levels))}<br>${T('Admin','Shugaba')}: <b>${esc(adm[s.id]||'—')}</b>${s.phone?' · '+esc(s.phone):''}${s.email?'<br>'+esc(s.email):''}${s.address?'<br>'+esc(s.address):''}<br>${T('Registered','An yi rajista')}: ${esc(new Date(s.created_at).toLocaleDateString())}</div>${btn}</div>`;
 const b1=s=>`<button class="b" data-id="${s.id}" data-st="active" data-nm="${esc(s.name)}">${T('Approve this school','Amince da wannan makaranta')}</button>`,
 b2=s=>`<button class="s" data-id="${s.id}" data-st="suspended" data-nm="${esc(s.name)}" style="margin-top:8px">${T('Suspend','Dakatar')}</button>`,
-b3=s=>`<button class="b" data-id="${s.id}" data-st="active" data-nm="${esc(s.name)}">${T('Activate again','Sake kunnawa')}</button>`;
+b3=s=>`<button class="b" data-id="${s.id}" data-st="active" data-nm="${esc(s.name)}">${T('Activate again','Sake kunnawa')}</button>`,
+bo=s=>`<button class="s" data-open="${s.id}" style="width:100%;margin-top:8px">${T('Open this school (as its admin)','Shiga wannan makaranta (a matsayin shugabanta)')}</button><button class="s" data-del="${s.id}" style="width:100%;margin-top:8px;color:#B42318;border-color:#B42318">${T('Delete this school…','Goge wannan makaranta…')}</button>`;
 view(`<h1 style="margin-bottom:2px">${T('Schools','Makarantu')}</h1><p class="muted" style="margin:0 0 8px">${esc(name)} · Super Admin</p>
 <div class="card"><b>${L.length}</b> ${T('schools','makarantu')} · <b>${act.length}</b> ${T('active','suna aiki')} · <b>${wait.length}</b> ${T('waiting','suna jira')} · <b>${sus.length}</b> ${T('suspended','an dakatar')}</div>
 <button class="b" id="sb">${T('Prices and payments','Farashi da biyan kuɗi')}</button>
 <div id="m" class="err" hidden role="alert"></div>
-${wait.length?`<div class="gh">${T('Waiting for your approval','Suna jiran amincewarka')} (${wait.length})</div>${wait.map(s=>card(s,b1(s))).join('')}`:`<div class="ok" style="margin-top:10px">${T('No school is waiting for approval.','Babu makarantar da ke jiran amincewa.')}</div>`}
-${act.length?`<div class="gh">${T('Active schools','Makarantu masu aiki')}</div>${act.map(s=>card(s,b2(s))).join('')}`:''}
-${sus.length?`<div class="gh">${T('Suspended','An dakatar')}</div>${sus.map(s=>card(s,b3(s))).join('')}`:''}
+${wait.length?`<div class="gh">${T('Waiting for your approval','Suna jiran amincewarka')} (${wait.length})</div>${wait.map(s=>card(s,b1(s)+bo(s))).join('')}`:`<div class="ok" style="margin-top:10px">${T('No school is waiting for approval.','Babu makarantar da ke jiran amincewa.')}</div>`}
+${act.length?`<div class="gh">${T('Active schools','Makarantu masu aiki')}</div>${act.map(s=>card(s,b2(s)+bo(s))).join('')}`:''}
+${sus.length?`<div class="gh">${T('Suspended','An dakatar')}</div>${sus.map(s=>card(s,b3(s)+bo(s))).join('')}`:''}
 ${L.length?'':`<p class="muted">${T('No schools registered yet.','Ba a yi rajistar makaranta ba tukuna.')}</p>`}`,barHtml('EduSchool Management','Super Admin'));wireOut();
-$('sb').onclick=()=>superBill(name);
+SUPER=null;$('sb').onclick=()=>superBill(name);
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const s=L.find(x=>x.id===b.dataset.open);if(!s)return;SUPER=name;openRole('school_admin',{sid:s.id,name:s.name,uname:name,levels:s.levels||['nursery','primary'],ownership:s.ownership||'private'})});
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const s=L.find(x=>x.id===b.dataset.del);if(s)delSchool(s,name)});
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{
 const ok=b.dataset.st==='suspended'?T('Suspend this school? Its users will lose access until it is activated again.','Za a dakatar da wannan makaranta? Masu amfani da ita ba za su iya shiga ba sai an sake kunna ta.'):T('Approve and activate this school?','Za a amince a kunna wannan makaranta?');
 if(!confirm(ok+'\n\n'+b.dataset.nm))return;
 b.disabled=true;const{error}=await db.from('schools').update({status:b.dataset.st}).eq('id',b.dataset.id);
 if(error){b.disabled=false;return msg('m',friendly(error))}superAdmin(name)})}
 
+
+let SUPER=null;
+async function delFiles(sid){const bk=db.storage.from('school-files');let n=0;
+const walk=async pre=>{const r=await bk.list(pre,{limit:1000});if(r.error)throw r.error;const files=[];for(const it of r.data||[]){if(it.id)files.push(pre+'/'+it.name);else await walk(pre+'/'+it.name).then(x=>files.push(...x))}return files};
+const all=await walk(sid);for(let i=0;i<all.length;i+=100){const r=await bk.remove(all.slice(i,i+100));if(r.error)throw r.error;n+=Math.min(100,all.length-i)}return n}
+function delSchool(s,name){const T=(en,ha)=>LANG==='ha'?ha:en;
+view(`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1 style="color:#B42318">${T('Delete school','Goge makaranta')}</h1>
+<div class="err"><b>${esc(s.name)}</b><br>${T('This permanently deletes the school with all its students, scores, staff links, signatures and photos. It cannot be undone. The Free plan has no backups.','Wannan zai goge makarantar har abada tare da ɗalibai, sakamako, ma’aikata, sa hannu da hotuna. Ba a iya dawo da su. Free plan ba ta da backup.')}</div>
+<div class="card"><b>1.</b> ${T('Download a backup first (recommended).','Fara sauke backup (an ba da shawara).')}<button class="s" id="dbk" style="width:100%;margin-top:8px">${T('Open the school to export data','Shiga makarantar don fitar da bayanai')}</button>
+<p class="muted" style="margin:8px 0 0">${T('There: Export data → Full backup. Keep the file on your phone, not on GitHub.','A can: Export data → Full backup. Ajiye fayil ɗin a wayarka, ba a GitHub ba.')}</p></div>
+<div class="card"><b>2.</b> ${T('Type the school name exactly to confirm:','Rubuta sunan makarantar daidai don tabbatarwa:')}<p style="margin:6px 0"><b>${esc(s.name)}</b></p><input id="dn" autocomplete="off" aria-label="School name"><div id="m" class="err" hidden role="alert"></div>
+<button class="b" id="dgo" style="background:#B42318;margin-top:10px">${T('Delete this school for ever','Goge makarantar har abada')}</button></div>`,barHtml('EduSchool Management','Super Admin'));wireOut();
+$('bk').onclick=()=>superAdmin(name);
+$('dbk').onclick=()=>{SUPER=name;openRole('school_admin',{sid:s.id,name:s.name,uname:name,levels:s.levels||['nursery','primary'],ownership:s.ownership||'private'})};
+$('dgo').onclick=async()=>{const v=$('dn').value.trim();if(v.toLowerCase()!==s.name.trim().toLowerCase())return msg('m',T('The name does not match.','Sunan bai dace ba.'));
+if(!confirm(T('Last check. Delete “'+s.name+'” for ever?','Tabbatarwa ta ƙarshe. A goge “'+s.name+'” har abada?')))return;
+busy($('dgo'),true,T('Delete this school for ever','Goge makarantar har abada'));
+const r=await db.rpc('delete_school',{p_school:s.id,p_confirm:v});
+if(r.error){busy($('dgo'),false,T('Delete this school for ever','Goge makarantar har abada'));return msg('m',friendly(r.error))}
+let fm='';try{const n=await delFiles(s.id);fm=T(n+' file(s) removed.',n+' fayiloli an cire.')}catch(e){fm=T('The school is deleted, but some photos could not be removed from storage. They are not visible to anyone.','An goge makarantar, amma ba a iya cire wasu hotuna daga storage ba. Babu wanda zai iya ganinsu.')}
+view(`<h1>${T('School deleted','An goge makarantar')}</h1><div class="ok">${esc(s.name)}<br>${r.data.students} ${T('students','ɗalibai')} · ${r.data.members} ${T('staff and parents','ma’aikata da iyaye')}<br>${esc(fm)}</div><button class="b" id="ok">${T('Back to schools','Koma ga makarantu')}</button>`,barHtml('EduSchool Management','Super Admin'));wireOut();$('ok').onclick=()=>superAdmin(name)}}
 
 // ===== School Admin: school setup =====
 const LEVELS=[['Nursery','nursery',['Nursery 1','Nursery 2','Nursery 3']],['Primary','primary',[1,2,3,4,5,6].map(n=>'Primary '+n)],['Junior Secondary','jss',['JSS 1','JSS 2','JSS 3']],['Senior Secondary','sss',['SS 1','SS 2','SS 3']]];
@@ -328,14 +352,14 @@ const STEPS=[['gs',ses.count>0&&cl>0&&sec>0&&su>0,'Set up session, classes and s
 ['gk',sec>0&&(noCt.count||0)===0,'Choose a Form Master for every class','Zaɓi Form Master na kowane aji'],['ge',st>0,'Add your students','Ƙara ɗalibanka']],
 doneN=STEPS.filter(x=>x[1]).length,nextS=STEPS.find(x=>!x[1]);
 const chk=nextS?`<div class="card" style="border-color:#C9A227"><b>${H?'Matakan farawa':'Getting started'}: ${doneN}/${STEPS.length}</b>${STEPS.filter(x=>!x[1]).map(x=>`<button class="menu" data-step="${x[0]}" style="min-height:48px;margin:8px 0 0;padding:8px 12px"><span>○ ${H?x[3]:x[2]}</span><span class="go">${H?'Buɗe':'Open'}</span></button>`).join('')}</div>`:'';
-view(`${hero(c,esc(c.name),gt.term?esc(gt.term.academic_sessions.name+' · '+gt.term.name):'')}
+view(`${SUPER?`<div class="warn" style="margin-bottom:10px">${H?'Kana cikin':'You are inside'} <b>${esc(c.name)}</b> ${H?'a matsayin Super Admin.':'as Super Admin.'} <button class="s" id="sbk" style="margin-top:8px;width:100%">← ${H?'Koma ga makarantu':'Back to all schools'}</button></div>`:''}${hero(c,esc(c.name),gt.term?esc(gt.term.academic_sessions.name+' · '+gt.term.name):'')}
 ${stats([[st,H?'Ɗalibai':'Students','gl'],[sec,H?'Sassan aji':'Class arms','gs'],[tch.count||0,H?'Malamai':'Teachers','gt'],[wait,H?'Ana jiran dubawa':'Awaiting review','gr']])}
 ${attn(H,AT)}${chk}
 ${g('Results and exams','Sakamako da jarrabawa')}<div class="tgrid">${tile('gr','rv','Review results','Duba sakamako')}${tile('gc','rc','Report cards','Katin sakamako')}${tile('gms','rc','Master sheet','Master Sheet')}${tile('gex','ex','Exam cards','Katin jarrabawa')}${tile('gm','at','Attendance and comments','Halarta da sharhi')}${tile('gis','rc','Islamiyya','Islamiyya')}</div>
 ${g('Students and parents','Ɗalibai da iyaye')}<div class="tgrid">${tile('ge','ad','Add students','Ƙara ɗalibai')}${tile('gl','st','Students','Ɗalibai')}${tile('gp','ph','Student photos','Hotunan ɗalibai')}${tile('gid','id','ID cards','Katin ɗalibi')}${tile('gq','pr','Parent requests','Buƙatun iyaye')}</div>
 ${g('School','Makaranta')}<div class="tgrid">${tile('gs','se','Set up school','Saita makaranta')}${tile('gt','sf','Staff','Ma’aikata')}${tile('gk','as','Assign teachers','Ba malamai aji')}${tile('gb','bd','School identity','Alamar makaranta')}${tile('gst','rc','Card style','Salon katin')}</div>
 ${g('Account and data','Asusu da bayanai')}<div class="tgrid">${tile('gpay','rc','Payment','Biyan kuɗi')}${tile('gsg','sg','My signature','Sa hannuna')}${tile('gxp','xp','Export data','Fitar da bayanai')}</div>`,barHtml(c.name,'School Admin'));wireOut();
-$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gpay').onclick=()=>payScreen(c);$('gis').onclick=()=>islamiyya(c);$('gst').onclick=()=>cardStyle(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c);$('gms').onclick=()=>masterSheet(c);
+if($('sbk'))$('sbk').onclick=()=>{SUPER=null;home()};$('gs').onclick=()=>setup(c);$('ge').onclick=()=>enrol(c);$('gl').onclick=()=>studentList(c);$('gid').onclick=()=>idCards(c);$('gpay').onclick=()=>payScreen(c);$('gis').onclick=()=>islamiyya(c);$('gst').onclick=()=>cardStyle(c);$('gex').onclick=()=>examCards(c,()=>adminHome(c));$('gsg').onclick=()=>mySig(c,()=>adminHome(c));$('gt').onclick=()=>staff(c);$('gk').onclick=()=>assign(c);$('gr').onclick=()=>examHome(c);$('gq').onclick=()=>parentRequests(c);$('gc').onclick=()=>reportCards(Object.assign({role:'School Admin'},c));$('gm').onclick=()=>remarks(Object.assign({role:'School Admin'},c));$('gp').onclick=()=>photos(c,'admin');$('gb').onclick=()=>branding(c);$('gxp').onclick=()=>exportData(c);$('gms').onclick=()=>masterSheet(c);
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>$(b.dataset.step).click())}
 
 let SOPEN=0;
@@ -1118,7 +1142,7 @@ const card=x=>`<div class="exc"><div class="exr"><h3>EXAMINATION RULES</h3>${rul
 <div class="exm">${wm(br)}<div class="exh" style="background:${col}">${br.logoData?`<img src="${br.logoData}" alt="">`:''}<div class="exh1"><b>${esc((sc.name||'').toUpperCase())}</b><span>${esc(sc.address||'')}</span></div><div class="exh2"><b>EXAMINATION CARD</b><span>${esc(tn)} · ${esc(ses)}</span></div></div>
 <div class="exi"><dl><dt>Name</dt><dd><b>${esc(x.full_name)}</b></dd><dt>Exam No.</dt><dd><b class="exn" style="color:${col}">${esc(x.exam_no)}</b></dd><dt>Adm. No.</dt><dd>${esc(x.admission_no)}</dd><dt>Class</dt><dd>${esc(x.class)}</dd></dl>
 <div class="exph">${qr(x.exam_no)?`<img class="exqr" src="${qr(x.exam_no)}" alt="">`:''}${ph[x.student_id]?`<img class="expp" src="${ph[x.student_id]}" alt="">`:'<div class="expp">No photo</div>'}</div></div>
-${subj()}<div class="exsg"><div>Student’s signature</div><div>${br.formSig?`<img src="${br.formSig}" alt="">`:''}Form Master</div><div>Exam Officer</div></div></div></div>`;
+${subj()}<div class="exsg"><div>Student’s signature</div><div>${br.formSig?`<img src="${br.formSig}" alt="">`:''}Form Master</div><div>${br.examSig?`<img src="${br.examSig}" alt="">`:''}Exam Officer</div></div></div></div>`;
 let h='';for(let i=0;i<d.cards.length;i+=per)h+=`<div class="expage p${per}">${d.cards.slice(i,i+per).map(card).join('')}</div>`;return h}
 const EXCSS=`<style>@page{size:A4 landscape;margin:6mm}.expage{display:flex;flex-direction:column;gap:4mm;height:198mm;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.expage:last-child{break-after:auto;page-break-after:auto}
 .exc{display:flex;flex:1;min-height:0;border:.35mm solid #0F172A;box-sizing:border-box;background:#fff;color:#0F172A;font:8.5pt/1.3 Arial,sans-serif;overflow:hidden}
@@ -1177,17 +1201,23 @@ const[so,g,s]=await Promise.all([secOptions(c),getTerm(c.sid),db.from('schools')
 const bad=[so,g,s].find(x=>x.error);if(bad)return out(`<div class="err">${esc(friendly(bad.error))}</div>`);
 if(!g.term||!so.data.length)return out(setupWarn(g,so));
 const term=g.term.academic_sessions.name+' · '+g.term.name,ins=(s.data.settings||{}).exam_instructions||EXINS;
-out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<button class="b" id="go">Show exam cards</button><button class="s" id="at" style="width:100%;margin-top:8px">Attendance sheet (for the exam hall)</button></div>`);
+out(`<div id="m" class="err" hidden role="alert"></div><div class="card"><p class="muted" style="margin:0">${esc(term)}</p><label for="sa">Class and arm</label><select id="sa">${so.data.map(x=>`<option value="${x.id}" ${x.id===pick?'selected':''}>${esc(x.label)}</option>`).join('')}</select>${admin?`<label for="in">Exam instructions</label><textarea id="in" rows="7" maxlength="600" style="width:100%">${esc(ins)}</textarea>`:''}<div id="sgw" style="margin-top:10px"></div><button class="b" id="go">Show exam cards</button><button class="s" id="at" style="width:100%;margin-top:8px">Attendance sheet (for the exam hall)</button></div>`);
+let sgTok=0;const sgChk=async()=>{const t=++sgTok,sec=$('sa').value,[cl,sg]=await Promise.all([db.from('sections').select('class_teacher_id').eq('id',sec).single(),loadSigs(sec)]);if(t!==sgTok||!$('sgw'))return;
+const L=[];if(!cl.error&&!cl.data.class_teacher_id)L.push('No Form Master is set for this class, so that signature box will be empty.'+(admin?' <button class="s" id="sgt" style="margin-top:8px">Choose Form Master</button>':' Ask the School Admin to set one.'));
+else if(!sg.teacher)L.push('The Form Master has not saved a signature yet. They should open <b>My signature</b> with their own account.');
+if(!sg.exam)L.push('No Exam Officer signature is saved yet. The Exam Officer should open <b>My signature</b> with their own account.');
+$('sgw').innerHTML=L.map(x=>`<div class="warn" style="margin-bottom:8px">${x}</div>`).join('');if($('sgt'))$('sgt').onclick=()=>assign(c)};
+$('sa').onchange=sgChk;sgChk();
 $('at').onclick=async()=>{const sec=$('sa').value;busy($('at'),true,'Attendance sheet (for the exam hall)');
 try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:null});if(r.error)throw r.error;const d=r.data;
 if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
-const ar=await loadArt(c.sid,[]);busy($('at'),false,'Attendance sheet (for the exam hall)');attSheet(c,()=>examCards(c,back,sec),d,ar[0]||{},term)}
+const ar=await loadArt(c.sid,[]),sg=await loadSigs(sec),br0=Object.assign({},ar[0]||{},{examSig:sg.exam});busy($('at'),false,'Attendance sheet (for the exam hall)');attSheet(c,()=>examCards(c,back,sec),d,br0,term)}
 catch(e){busy($('at'),false,'Attendance sheet (for the exam hall)');msg('m',friendly(e))}};
 $('go').onclick=async()=>{const sec=$('sa').value;busy($('go'),true,'Show exam cards');
 try{const r=await db.rpc('issue_exam_cards',{p_section:sec,p_term:g.term.id,p_instructions:admin?$('in').value:null});if(r.error)throw r.error;
 const d=r.data;if(!d.cards.length)throw new Error('There are no enrolled students in this class arm.');
 if(!d.subjects.length)throw new Error('No subjects for this class arm yet. Use Assign teachers first.');
-const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));br.formSig=(await loadSigs(sec)).teacher;
+const[br,ph]=await loadArt(c.sid,d.cards.map(x=>x.student_id));{const sg=await loadSigs(sec);br.formSig=sg.teacher;br.examSig=sg.exam}
 view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>${esc(d.cards[0].class)}</h1><p class="muted" id="cnt"></p>
 <div class="card"><label for="wh" style="margin-top:0">Who to print</label><select id="wh"><option value="">All students (${d.cards.length})</option>${d.cards.map((x,i)=>`<option value="${i}">${esc(x.full_name)} · ${esc(x.exam_no)}</option>`).join('')}</select>
 <label for="lp">Cards per A4 page</label><select id="lp"><option value="">Automatic (2 per page when the subjects fit)</option><option value="1">1 card per A4 page (bigger)</option></select>
@@ -1217,7 +1247,7 @@ view(`<div class="noprint"><button class="l" id="bk">← Exam cards</button><h1>
 <table class="eatb"><thead><tr><th style="width:11mm">S/N</th><th style="width:34mm">Exam No.</th><th>Name of student</th><th style="width:40mm">Signature</th><th style="width:26mm">Remark</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="eaf"><div class="c"><div><b>Registered:</b> ${N}</div><div><b>Present:</b> </div><div><b>Absent:</b> </div></div>
 <div class="c"><div><b>Invigilator 1:</b> <span id="v1"></span></div><div><b>Invigilator 2:</b> <span id="v2"></span></div></div>
-<div class="g"><div>Invigilator 1 signature</div><div>Invigilator 2 signature</div><div>Examination Officer</div></div></div></div>`,barHtml(c.name,c.role||'School Admin'));wireOut();
+<div class="g"><div>Invigilator 1 signature</div><div>Invigilator 2 signature</div><div>${br.examSig?`<img src="${br.examSig}" alt="" style="display:block;height:12mm;max-width:100%;margin:-13mm auto 1mm">`:''}Examination Officer</div></div></div></div>`,barHtml(c.name,c.role||'School Admin'));wireOut();
 const fill=()=>{[['sj','vsj'],['tm','vtm'],['vn','vvn'],['i1','v1'],['i2','v2']].forEach(([a,b])=>{$(b).textContent=$(a).value});$('vdd').textContent=dt($('dd').value)};
 ['sj','dd','tm','vn','i1','i2'].forEach(i=>{$(i).oninput=$(i).onchange=fill});fill();
 $('bk').onclick=back;$('pr').onclick=()=>{try{window.print()}catch(e){alert('Printing is not available here. Open this page in Chrome.')}}}
