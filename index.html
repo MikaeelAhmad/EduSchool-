@@ -106,6 +106,7 @@ footer{padding:12px 16px;text-align:center;font-size:12px;color:var(--sub);borde
 .idf2{color:#fff;text-align:center;font:700 9.5pt/1 Georgia,serif;padding:1.6mm 0 1.4mm;letter-spacing:.3pt}
 .idk{border:.3mm solid #0F172A;padding:2.5mm 3mm 2mm}.idt{font:7pt/1.45 Georgia,serif}.idg{display:flex;align-items:flex-end;gap:3mm;margin-top:auto}.idg .idq{width:14mm;height:14mm}.idg>div{flex:1;text-align:center;font:700 6.3pt Georgia,serif;border-top:.25mm solid #0F172A;position:relative;padding-top:.6mm}.idg>div img{position:absolute;left:50%;bottom:3mm;transform:translateX(-50%);height:8mm;max-width:100%}
 .idv{margin-top:1.5mm;text-align:center}.bc{display:block;width:100%;height:7mm;fill:#000}.idv small{font:5pt Arial}
+.bell{position:relative;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.1);border:0;color:#fff;font-size:20px;cursor:pointer;flex:none}.bell b{position:absolute;top:3px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#DC2626;color:#fff;font:700 11px/18px Arial;text-align:center;padding:0 4px}.nt{border-left:0}.nt.un{background:#FFFBEB;border-color:#C9A227}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#15345B"/><path d="M13 23Q23 18 32 24V47Q23 41 13 45Z" fill="#fff"/><path d="M51 23Q41 18 32 24V47Q41 41 51 45Z" fill="#159A8A"/><circle cx="32" cy="13" r="3.5" fill="#E8B44C"/></symbol></defs></svg>
 <header id="bar"></header><div class="layout"><aside id="side"></aside><main id="app"><p class="center muted">Loading…</p></main></div><nav id="bnav" aria-label="Main"></nav><div id="drawer" hidden></div>
@@ -183,7 +184,7 @@ const tx=k=>(TX[LANG]&&TX[LANG][k])||TX.en[k]||k;
 const SHELL={title:'EduSchool Management',sub:'',signed:false,term:''};let NAV=null,NAVACT='home';
 const initials=n=>String(n||'E').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,3).toUpperCase();
 function headerHtml(){return`<div class="hdr"><div class="crest" aria-hidden="true">${esc(initials(SHELL.title))}</div><div class="hn"><b class="hd">${esc(SHELL.title)}</b><small>${esc([SHELL.sub,SHELL.term,(typeof OFFLINE!=='undefined'&&OFFLINE)?'Offline':''].filter(Boolean).join(' · ')||tx('tagline'))}</small></div>
-<div class="lang" role="group" aria-label="${esc(tx('lang'))}"><button data-lang="en" aria-pressed="${LANG==='en'}">EN</button><button data-lang="ha" aria-pressed="${LANG==='ha'}">HA</button></div>${SHELL.signed&&!NAV?`<button class="hout" data-out="1">${esc(tx('out'))}</button>`:''}</div>`}
+${SHELL.signed&&NAV?`<button class="bell" data-nav="bell" aria-label="Notifications">🔔<b id="bn" hidden></b></button>`:''}<div class="lang" role="group" aria-label="${esc(tx('lang'))}"><button data-lang="en" aria-pressed="${LANG==='en'}">EN</button><button data-lang="ha" aria-pressed="${LANG==='ha'}">HA</button></div>${SHELL.signed&&!NAV?`<button class="hout" data-out="1">${esc(tx('out'))}</button>`:''}</div>`}
 const infoNav=()=>`<div class="sg">${LANG==='ha'?'Bayani':'About'}</div>${['abt','dev','priv','terms'].map(k=>`<button class="si" data-nav="x:${k}">${esc(tx(k))}</button>`).join('')}`;
 function sideHtml(){if(!NAV)return'';const it=(a,i,k)=>`<button class="si ${NAVACT===a.k?'on':''}" data-nav="${k}:${i}">${esc(tx(a.t))}</button>`;
 return`<div class="sg">${esc(tx('menu'))}</div>${NAV.items.map((a,i)=>it(a,i,'i')).join('')}${NAV.more.length?`<div class="sg">${esc(tx('manage'))}</div>${NAV.more.map((a,i)=>it(a,i,'m')).join('')}`:''}${infoNav()}<div class="sg"></div><button class="si" data-out="1">${esc(tx('out'))}</button>`}
@@ -196,13 +197,13 @@ if(role==='review'){const eo=c.role==='Examination Officer';return{items:[I('hom
 if(role==='teacher')return{items:[I('home','scores',()=>teacherHome(c))],more:[]};
 if(role==='parent')return{items:[I('home','home',()=>parentHome(c))],more:[I('link','link',()=>parentLink(c.uname,null,()=>parentHome(c)))]};
 return{items:[],more:[]}}
-function openRole(role,c){NAVACT='home';NAV=navFor(role,c);SHELL.term='';if(role==='teacher')idbSet('identity',{role:'teacher',ctx:c,savedAt:Date.now()});
+function openRole(role,c){NOTE={role,c};NAVACT='home';NAV=navFor(role,c);SHELL.term='';if(role==='teacher')idbSet('identity',{role:'teacher',ctx:c,savedAt:Date.now()});
 if(c.sid)getTerm(c.sid).then(g=>{if(g&&g.term){SHELL.term=g.term.academic_sessions.name+' · '+g.term.name;renderShell()}}).catch(()=>{});
 return({school_admin:adminHome,teacher:teacherHome,parent:parentHome,review:examHome})[role](c)}
 if(document.addEventListener)document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-nav],[data-lang],[data-out]');if(!t)return;
 if(t.dataset.lang){LANG=t.dataset.lang;try{localStorage.setItem('edu.lang',LANG)}catch(x){}renderShell();if(!$('drawer').hidden)openDrawer();return}
 if(t.dataset.out){const pn=await pendingCount();if(pn&&!confirm(pn+' score row(s) have not been sent yet. If you log out now they will be deleted from this phone. Log out anyway?'))return;await clearOffline();try{await db.auth.signOut()}catch(x){}NAV=null;SHELL.signed=false;SHELL.term='';SHELL.sub='';SHELL.title='EduSchool Management';$('drawer').hidden=true;login();return}
-const d=t.dataset.nav;if(d==='more')return openDrawer();if(d==='close'){$('drawer').hidden=true;return}
+const d=t.dataset.nav;if(d==='bell')return notifScreen();if(d==='more')return openDrawer();if(d==='close'){$('drawer').hidden=true;return}
 if(d.startsWith('x:')){$('drawer').hidden=true;return infoScreen(d.slice(2))}
 const p=d.split(':'),a=(p[0]==='i'?NAV.items:NAV.more)[+p[1]];if(!a)return;NAVACT=a.k;$('drawer').hidden=true;a.go()});
 
@@ -1296,6 +1297,32 @@ catch(e){msg('m','This file is not a picture.')}};
 const save=async(img,n)=>{const r=await db.rpc('save_my_signature',{p_school:c.sid,p_image:img});if(r.error)return msg('m',friendly(r.error));mySig(c,back,n)};
 $('sv').onclick=()=>ink?save(cv.toDataURL('image/png'),'Signature saved.'):msg('m','Sign in the box or upload a photo first.');
 if($('del'))$('del').onclick=()=>{if(confirm('Remove your signature?'))save(null,'Signature removed.')}}
+
+// ===== Notifications =====
+let NOTE=null,UNREAD=0,UNT=0;
+async function refreshBell(force){const b=document.getElementById('bn');if(!SHELL.signed||!NAV||!b)return;
+const show=()=>{const e=document.getElementById('bn');if(e){e.textContent=UNREAD>99?'99+':UNREAD;e.hidden=!UNREAD}};show();
+if(!force&&Date.now()-UNT<15000)return;UNT=Date.now();try{const r=await db.rpc('my_unread');if(!r.error){UNREAD=r.data||0;show()}}catch(e){}}
+{const rs=renderShell;renderShell=function(){rs();refreshBell()}}
+setInterval(()=>{if(!document.hidden)refreshBell(true)},60000);
+async function notifScreen(note){
+const T=(en,ha)=>LANG==='ha'?ha:en,c=NOTE&&NOTE.c,bar=barHtml(SHELL.title,SHELL.sub),r=await db.rpc('my_notifications',{p_limit:50});
+const can=NOTE&&['school_admin','review','teacher'].includes(NOTE.role)&&!(c&&c.role==='Examination Officer');
+const head=`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Notifications','Sanarwa')}</h1>`;
+if(r.error){view(head+`<div class="err">${esc(friendly(r.error))}</div>`,bar);$('bk').onclick=()=>home();return}
+const L=r.data.items,fmt=d=>{const x=new Date(d);return x.toLocaleDateString('en-GB')+' '+x.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+view(head+`${note?`<div class="ok">${esc(note)}</div>`:''}${can?`<button class="b" id="nw">${T('Send an announcement','Aika sanarwa')}</button>`:''}${L.length?L.map(x=>`<div class="card nt ${x.read?'':'un'}"><b>${esc(x.title)}</b>${x.body?`<div>${esc(x.body)}</div>`:''}<div class="muted">${fmt(x.at)}${x.from?' · '+esc(x.from):''}</div>${x.kind==='announcement'?`<a class="s" style="display:block;text-align:center;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(x.title+'\n'+x.body)}">WhatsApp</a>`:''}</div>`).join(''):`<p class="muted">${T('No notifications yet.','Babu sanarwa tukuna.')}</p>`}`,bar);
+$('bk').onclick=()=>home();if($('nw'))$('nw').onclick=()=>composeNote();
+if(r.data.unread){await db.rpc('mark_notifications_read',{p_ids:null});UNREAD=0;UNT=Date.now();const e=document.getElementById('bn');if(e)e.hidden=true}}
+async function composeNote(){
+const T=(en,ha)=>LANG==='ha'?ha:en,{role,c}=NOTE,bar=barHtml(SHELL.title,SHELL.sub),isT=role==='teacher';
+const arms=isT?await db.from('sections').select('id,name,classes(name)').eq('school_id',c.sid).eq('class_teacher_id',c.uid):await secOptions(c);
+const A=(arms.data||[]).map(x=>({id:x.id,label:x.label||((x.classes?x.classes.name:'')+' '+x.name)})),big=role==='school_admin'||role==='review';
+view(`<button class="l" id="bk">← ${T('Back','Koma')}</button><h1>${T('Send an announcement','Aika sanarwa')}</h1><div id="m" class="err" hidden role="alert"></div><div class="card"><label for="au" style="margin-top:0">${T('Send to','Aika zuwa')}</label><select id="au">${big?`<option value="all">${T('Everyone in the school','Duk makaranta')}</option><option value="teachers">${T('Teachers and staff','Malamai da ma’aikata')}</option><option value="parents">${T('All parents','Duk iyaye')}</option>`:''}<option value="section">${T('One class (parents and teachers)','Aji ɗaya (iyaye da malamai)')}</option></select><div id="sw"><label for="sc">${T('Class and arm','Aji')}</label><select id="sc">${A.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('')}</select></div><label for="tt">${T('Title','Take')}</label><input id="tt" maxlength="120"><label for="bd">${T('Message','Saƙo')}</label><textarea id="bd" rows="5" maxlength="700" style="width:100%"></textarea><button class="b" id="sd">${T('Send','Aika')}</button></div>`,bar);
+$('bk').onclick=()=>notifScreen();const tg=()=>$('sw').hidden=$('au').value!=='section';$('au').onchange=tg;tg();
+$('sd').onclick=async()=>{const au=$('au').value;if(au==='section'&&!$('sc').value)return msg('m',T('Choose a class.','Zaɓi aji.'));if(!confirm(T('Send this message now?','A aika wannan saƙon yanzu?')))return;
+busy($('sd'),true,T('Send','Aika'));const x=await db.rpc('send_announcement',{p_school:c.sid,p_audience:au,p_section:au==='section'?$('sc').value:null,p_title:$('tt').value,p_body:$('bd').value});busy($('sd'),false,T('Send','Aika'));
+if(x.error)return msg('m',friendly(x.error));notifScreen(T('Sent to ','An aika zuwa ')+x.data+T(' people.',' mutane.'))}}
 
 // ===== Close session and promote =====
 async function promoScreen(c,note){
